@@ -15,6 +15,7 @@ namespace Articles\Support;
  */
 class Promotions
 {
+    /** DEMO: windows are relative to today so the mock promos never lapse during a demo. */
     public static function all(): array
     {
         return [
@@ -22,14 +23,14 @@ class Promotions
                 'code' => 'WELCOME50', 'type' => 'flat_tokens', 'value' => 50,
                 'title' => 'Welcome gift',
                 'desc' => '50 bonus tokens, enough for your first premium paper.',
-                'starts' => '2026-10-01', 'ends' => '2026-12-31',
+                'starts' => now()->subMonth()->startOfMonth()->toDateString(), 'ends' => now()->addMonths(2)->endOfMonth()->toDateString(),
                 'per_user' => 1, 'new_users_only' => true, 'partner' => null, 'active' => true,
             ],
             [
                 'code' => 'EXAM20', 'type' => 'bonus_pct', 'value' => 20,
                 'title' => 'Exam season boost',
                 'desc' => '+20% bonus tokens on your next top-up.',
-                'starts' => '2026-10-15', 'ends' => '2026-11-30',
+                'starts' => now()->subWeeks(2)->toDateString(), 'ends' => now()->addWeeks(6)->toDateString(),
                 'per_user' => 1, 'new_users_only' => false, 'partner' => null, 'active' => true,
             ],
             [

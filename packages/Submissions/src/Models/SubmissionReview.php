@@ -23,8 +23,23 @@ class SubmissionReview extends Model
         'reject'         => 'Reject',
     ];
 
+    /** Panel member status. Column => label. */
+    public const STATUSES = [
+        'pending_approval' => 'Awaiting CV approval',
+        'invited'          => 'Invited',
+        'assigned'         => 'Accepted',
+        'completed'        => 'Completed',
+        'declined'         => 'Declined',
+    ];
+
+    public const SOURCES = [
+        'suggested' => 'Suggested by author',
+        'random'    => 'Random draw',
+        'admin'     => 'Added by editor',
+    ];
+
     protected $fillable = [
-        'submission_id', 'reviewer_id', 'status',
+        'submission_id', 'reviewer_id', 'status', 'source', 'invite_token', 'invited_at', 'responded_at',
         'score_accuracy', 'score_originality', 'score_clarity', 'score_relevance', 'score_ethics',
         'recommendation', 'suitable_for_sale', 'comments', 'suggestions', 'confidential_notes',
         'conflict_of_interest', 'show_on_article', 'assigned_at', 'due_at', 'submitted_at',
@@ -35,6 +50,8 @@ class SubmissionReview extends Model
         'conflict_of_interest' => 'boolean',
         'show_on_article'      => 'boolean',
         'assigned_at'          => 'datetime',
+        'invited_at'           => 'datetime',
+        'responded_at'         => 'datetime',
         'due_at'               => 'datetime',
         'submitted_at'         => 'datetime',
     ];
@@ -55,6 +72,11 @@ class SubmissionReview extends Model
         $scores = array_filter(array_map(fn ($c) => $this->{$c}, array_keys(self::CRITERIA)), fn ($v) => $v !== null);
 
         return $scores ? round(array_sum($scores) / count($scores), 1) : null;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
     }
 
     public function recommendationLabel(): ?string

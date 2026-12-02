@@ -15,7 +15,7 @@
 <div>
     <div class="mb-6 sm:mb-8">
         <h1 class="font-display text-3xl sm:text-4xl text-dark">{{ __('Article Reviews') }}</h1>
-        <p class="text-sm text-gray-500 mt-1">{{ __('Assign verified reviewers, read their evaluations and make the final decision.') }}</p>
+        <p class="text-sm text-gray-500 mt-1">{{ __('Each paper gets an anonymous panel of 5: up to 2 author suggestions plus a random draw. Decide once all 5 reviews are in.') }}</p>
     </div>
 
     <div class="flex flex-wrap gap-2 mb-6">
@@ -36,8 +36,8 @@
         <div class="xl:col-span-2 bg-white rounded-2xl p-3 card-ring self-start">
             @forelse($submissions as $s)
                 @php
-                    $done = $s->reviews->where('status', 'completed')->count();
-                    $assigned = $s->reviews->whereIn('status', ['assigned', 'completed'])->count();
+                    $p = $panel[$s->id];
+                    $waiting = $p['pending'];
                 @endphp
                 <a href="{{ url('/' . $role . '/reviews?status=' . $filter . '&open=' . $s->id) }}" class="block p-4 rounded-xl transition-colors {{ $selected && $selected->id === $s->id ? 'bg-gold/10 ring-1 ring-gold/40' : 'hover:bg-cream/70' }}">
                     <div class="flex justify-between gap-2 items-start">
@@ -49,8 +49,9 @@
                         @if($s->category_label)<span>{{ __($s->category_label) }}</span>@endif
                         <span>{{ $s->access_type === 'paid' ? __('Premium') : __('Free') }}</span>
                     </div>
-                    <div class="text-xs mt-2 {{ $assigned ? 'text-primary' : 'text-yellow-700' }}"><i class="bi bi-people"></i>
-                        {{ $assigned ? __(':done of :n reviews in', ['done' => $done, 'n' => $assigned]) : __('No reviewer assigned yet') }}
+                    <div class="text-xs mt-2 flex flex-wrap gap-x-3 {{ $p['ready'] ? 'text-green-700' : 'text-primary' }}">
+                        <span><i class="bi bi-people"></i> {{ __(':done of :size reviews in', ['done' => $p['completed'], 'size' => $p['size']]) }}</span>
+                        @if($waiting)<span class="text-yellow-700"><i class="bi bi-file-earmark-person"></i> {{ trans_choice(':count CV to approve|:count CVs to approve', $waiting, ['count' => $waiting]) }}</span>@endif
                     </div>
                 </a>
             @empty
@@ -65,7 +66,9 @@
                     $s = $selected;
                     $completed = $s->reviews->where('status', 'completed');
                     $saleVotes = $completed->whereNotNull('suitable_for_sale');
-                    $assignedIds = $s->reviews->whereIn('status', ['assigned', 'completed'])->pluck('reviewer_id')->all();
+                    $assignedIds = $s->reviews->pluck('reviewer_id')->all();
+                    $p = $panel[$s->id];
+                    $seatsOpen = \Submissions\Support\ReviewPanel::SIZE - $s->reviews->whereIn('status', \Submissions\Support\ReviewPanel::ACTIVE)->count();
                 @endphp
                 <div class="bg-white rounded-2xl p-6 card-ring mb-6">
                     <div class="flex flex-wrap justify-between gap-3 items-start">
@@ -85,7 +88,10 @@
                 {{-- Reviews --}}
                 <div class="bg-white rounded-2xl p-6 card-ring mb-6">
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                        <h3 class="font-display text-2xl text-dark">{{ __('Reviews') }}</h3>
+                        <div>
+                            <h3 class="font-display text-2xl text-dark">{{ __('Review panel') }}</h3>
+                            <p class="text-xs text-gray-400">{{ __(':done of :size completed · :accepted accepted · :invited awaiting reply', ['done' => $p['completed'], 'size' => $p['size'], 'accepted' => $p['accepted'], 'invited' => $p['invited']]) }} · <i class="bi bi-incognito"></i> {{ __('names visible to editors only') }}</p>
+                        </div>
                         @if($saleVotes->count())
                             <span class="text-xs font-semibold text-primary-dark bg-cream px-3 py-1 rounded-full"><i class="bi bi-coin text-gold"></i> {{ __(':yes of :n reviewers say sell as premium', ['yes' => $saleVotes->where('suitable_for_sale', true)->count(), 'n' => $saleVotes->count()]) }}</span>
                         @endif
@@ -97,8 +103,8 @@
                                     <div class="flex items-center gap-3">
                                         <img src="{{ $r->reviewer->avatar_url }}" alt="{{ $r->reviewer->name }}" class="h-9 w-9 rounded-full">
                                         <div>
-                                            <div class="font-semibold text-dark text-sm">{{ $r->reviewer->name }}</div>
-                                            <div class="text-xs text-gray-500">{{ $r->reviewer->title }}</div>
+                                            <div class="font-semibold text-dark text-sm">{{ $r->reviewer->name }} @if($r->reviewer->isExternal())<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-dark text-gold ml-1">{{ __('Outside') }}</span>@endif</div>
+                                            <div class="text-xs text-gray-500">{{ $r->reviewer->title }} · {{ __(SubmissionReview::SOURCES[$r->source] ?? 'Added by editor') }}</div>
                                         </div>
                                     </div>
                                     @if($r->status === 'completed')
@@ -108,6 +114,10 @@
                                         </div>
                                     @elseif($r->status === 'declined')
                                         <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-gray-200 text-gray-600">{{ __('Declined') }}</span>
+                                    @elseif($r->status === 'pending_approval')
+                                        <a href="{{ url('/' . $role . '/reviewers?tab=pending') }}" class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-yellow-50 text-yellow-700 hover:underline"><i class="bi bi-file-earmark-person"></i> {{ __('Awaiting CV approval') }}</a>
+                                    @elseif($r->status === 'invited')
+                                        <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-cream text-primary-dark"><i class="bi bi-envelope"></i> {{ __('Invited :date', ['date' => optional($r->invited_at)->translatedFormat('d M')]) }}</span>
                                     @else
                                         <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-blue-50 text-blue-700">{{ __('Due :date', ['date' => optional($r->due_at)->translatedFormat('d M')]) }}</span>
                                     @endif
@@ -123,20 +133,24 @@
                                     @if($r->confidential_notes)<p class="text-xs text-red-700 mt-1"><i class="bi bi-lock"></i> <strong>{{ __('Confidential') }}:</strong> {{ $r->confidential_notes }}</p>@endif
                                     <div class="text-xs text-gray-500 mt-2 flex flex-wrap gap-x-4">
                                         @if($r->suitable_for_sale !== null)<span><i class="bi bi-coin"></i> {{ $r->suitable_for_sale ? __('Sell as premium') : __('Publish free') }}</span>@endif
-                                        <span><i class="bi {{ $r->show_on_article ? 'bi-eye' : 'bi-incognito' }}"></i> {{ $r->show_on_article ? __('Named on article') : __('Anonymous') }}</span>
                                     </div>
                                 @endif
                             </div>
                         @empty
-                            <p class="text-sm text-gray-400">{{ __('No reviewers assigned yet.') }}</p>
+                            <p class="text-sm text-gray-400">{{ __('No panel yet.') }}</p>
                         @endforelse
                     </div>
 
-                    @if(in_array($s->status, ['submitted', 'under_review', 'revisions_requested']))
-                        <form method="POST" action="{{ url('/' . $role . '/reviews/' . $s->id . '/assign') }}" class="mt-5 pt-5 border-t border-gray-100 flex flex-wrap gap-2 items-end">
+                    @if(in_array($s->status, ['submitted', 'under_review', 'revisions_requested']) && $seatsOpen > 0)
+                        <form method="POST" action="{{ url('/' . $role . '/reviews/' . $s->id . '/fill') }}" class="mt-5 pt-5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                            @csrf
+                            <p class="text-sm text-gray-500">{{ trans_choice(':count empty seat on the panel.|:count empty seats on the panel.', $seatsOpen, ['count' => $seatsOpen]) }}</p>
+                            <button class="bg-gold hover:bg-primary text-dark hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"><i class="bi bi-shuffle"></i> {{ __('Fill at random') }}</button>
+                        </form>
+                        <form method="POST" action="{{ url('/' . $role . '/reviews/' . $s->id . '/assign') }}" class="mt-4 flex flex-wrap gap-2 items-end">
                             @csrf
                             <div class="flex-1 min-w-[220px]">
-                                <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">{{ __('Assign a reviewer') }}</label>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">{{ __('Or invite a specific reviewer') }}</label>
                                 <select name="reviewer_id" class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:border-gold focus:ring-1 focus:ring-gold outline-none" required>
                                     @foreach($reviewers as $rv)
                                         <option value="{{ $rv->id }}" @disabled(in_array($rv->id, $assignedIds)) @selected($rv->field === $s->category && !in_array($rv->id, $assignedIds))>
@@ -151,7 +165,7 @@
                                     @foreach([7, 14, 21] as $d)<option value="{{ $d }}" @selected($d === 14)>{{ trans_choice(':count day|:count days', $d, ['count' => $d]) }}</option>@endforeach
                                 </select>
                             </div>
-                            <button class="bg-gold hover:bg-primary text-dark hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"><i class="bi bi-person-plus"></i> {{ __('Assign') }}</button>
+                            <button class="bg-gold hover:bg-primary text-dark hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"><i class="bi bi-person-plus"></i> {{ __('Invite') }}</button>
                             <p class="w-full text-[11px] text-gray-400">{{ __('★ = field matches the paper\'s category.') }}</p>
                         </form>
                     @endif
@@ -161,7 +175,7 @@
                 @if(in_array($s->status, ['submitted', 'under_review', 'revisions_requested']))
                     <div class="bg-white rounded-2xl p-6 card-ring">
                         <h3 class="font-display text-2xl text-dark mb-1">{{ __('Editor\'s decision') }}</h3>
-                        <p class="text-xs text-gray-400 mb-4">{{ $completed->count() ? __('Based on :n completed review(s).', ['n' => $completed->count()]) : __('Wait for at least one completed review before deciding.') }}</p>
+                        <p class="text-xs mb-4 {{ $p['ready'] ? 'text-gray-400' : 'text-yellow-700' }}">{{ $p['ready'] ? __('All :n panel reviews are in.', ['n' => $p['size']]) : __('Available once all :n panel reviews are in (:done so far).', ['n' => $p['size'], 'done' => $p['completed']]) }}</p>
                         <form method="POST" action="{{ url('/' . $role . '/reviews/' . $s->id . '/decision') }}" class="space-y-4">
                             @csrf
                             <div class="grid sm:grid-cols-3 gap-2">
@@ -185,7 +199,7 @@
                                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">{{ __('Note to the author') }}</label>
                                 <textarea name="notes" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:border-gold focus:ring-1 focus:ring-gold outline-none">{{ $s->decision_notes }}</textarea>
                             </div>
-                            <button class="bg-gold hover:bg-primary text-dark hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors">{{ __('Save decision') }}</button>
+                            <button class="bg-gold hover:bg-primary text-dark hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed" @disabled(!$p['ready'])>{{ __('Save decision') }}</button>
                         </form>
                     </div>
                 @elseif($s->status === 'accepted' && $s->access_type === 'free')

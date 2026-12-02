@@ -41,14 +41,10 @@ class Submission extends Model
         return $this->hasMany(SubmissionReview::class);
     }
 
-    /** Completed reviews whose reviewer agreed to be named on the public article. */
-    public function publicReviews()
+    /** Completed panel reviews. Reviewers stay anonymous on every public page. */
+    public function completedReviews()
     {
-        return $this->reviews()
-            ->where('status', 'completed')
-            ->where('show_on_article', true)
-            ->whereHas('reviewer', fn ($q) => $q->where('status', 'approved')->where('show_publicly', true))
-            ->with('reviewer');
+        return $this->reviews()->where('status', 'completed');
     }
 
     public function scopePublished($query)

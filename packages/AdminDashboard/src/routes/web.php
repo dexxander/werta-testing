@@ -148,6 +148,15 @@ Route::middleware('web')->prefix('admin')->group(function () {
     Route::post('/reviewers/{reviewer}/suspend', function ($reviewer) use ($requireAdmin) {
         return $requireAdmin() ?? app(\AdminDashboard\Http\Controllers\ReviewerManagementController::class)->suspend(\AdminDashboard\Models\Reviewer::findOrFail($reviewer));
     })->name('admin.reviewers.suspend');
+    Route::get('/reviewers/{reviewer}/cv', function ($reviewer) use ($requireAdmin) {
+        return $requireAdmin() ?? app(\AdminDashboard\Http\Controllers\ReviewerManagementController::class)->cv(\AdminDashboard\Models\Reviewer::findOrFail($reviewer));
+    })->name('admin.reviewers.cv');
+    Route::post('/reviews/{submission}/fill', function ($submission) use ($requireAdmin) {
+        return $requireAdmin() ?? app(\AdminDashboard\Http\Controllers\ArticleReviewController::class)->fill('admin', \Submissions\Models\Submission::findOrFail($submission));
+    })->name('admin.reviews.fill');
+    Route::get('/money-flow', function () use ($requireAdmin) {
+        return $requireAdmin() ?? app(\AdminDashboard\Http\Controllers\MoneyFlowController::class)->index('admin', request());
+    })->name('admin.money-flow');
     Route::get('/content', function () use ($requireAdmin) {
         return $requireAdmin() ?? view('admindashboard::content', ['role' => 'admin']);
     })->name('admin.content');
@@ -233,6 +242,15 @@ Route::middleware('web')->prefix('superadmin')->group(function () {
     Route::post('/reviewers/{reviewer}/suspend', function ($reviewer) use ($requireSuperadmin) {
         return $requireSuperadmin() ?? app(\AdminDashboard\Http\Controllers\ReviewerManagementController::class)->suspend(\AdminDashboard\Models\Reviewer::findOrFail($reviewer));
     })->name('superadmin.reviewers.suspend');
+    Route::get('/reviewers/{reviewer}/cv', function ($reviewer) use ($requireSuperadmin) {
+        return $requireSuperadmin() ?? app(\AdminDashboard\Http\Controllers\ReviewerManagementController::class)->cv(\AdminDashboard\Models\Reviewer::findOrFail($reviewer));
+    })->name('superadmin.reviewers.cv');
+    Route::post('/reviews/{submission}/fill', function ($submission) use ($requireSuperadmin) {
+        return $requireSuperadmin() ?? app(\AdminDashboard\Http\Controllers\ArticleReviewController::class)->fill('superadmin', \Submissions\Models\Submission::findOrFail($submission));
+    })->name('superadmin.reviews.fill');
+    Route::get('/money-flow', function () use ($requireSuperadmin) {
+        return $requireSuperadmin() ?? app(\AdminDashboard\Http\Controllers\MoneyFlowController::class)->index('superadmin', request());
+    })->name('superadmin.money-flow');
     Route::get('/content', function () use ($requireSuperadmin) {
         return $requireSuperadmin() ?? view('admindashboard::content', ['role' => 'superadmin']);
     })->name('superadmin.content');

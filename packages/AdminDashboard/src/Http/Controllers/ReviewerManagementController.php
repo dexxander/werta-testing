@@ -4,6 +4,9 @@ namespace AdminDashboard\Http\Controllers;
 
 use AdminDashboard\Models\Reviewer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Submissions\Support\ReviewPanel;
 use Illuminate\Routing\Controller;
 
 /** Verify and manage professional reviewers. */
@@ -34,13 +37,32 @@ class ReviewerManagementController extends Controller
 
     public function approve(Reviewer $reviewer)
     {
+        if ($reviewer->isExternal() && $reviewer->status === 'pending') {
+            // Outside reviewer suggested by an author: approve the CV, then send the invitation email.
+            ReviewPanel::approveExternal($reviewer);
+
+            return back()->with('success', __(':name was approved and has been emailed an invitation to review.', ['name' => $reviewer->name]));
+        }
         $reviewer->update(['status' => 'approved', 'approved_at' => $reviewer->approved_at ?? now()]);
 
         return back()->with('success', __(':name is now a verified reviewer.', ['name' => $reviewer->name]));
     }
 
+    /** Outside reviewer's CV (private disk, admins only). */
+    public function cv(Reviewer $reviewer)
+    {
+        abort_unless($reviewer->cv_path && Storage::disk('local')->exists($reviewer->cv_path), 404);
+
+        return Storage::disk('local')->response($reviewer->cv_path, Str::slug($reviewer->name) . '-cv.' . pathinfo($reviewer->cv_path, PATHINFO_EXTENSION));
+    }
+
     public function reject(Reviewer $reviewer)
     {
+        if ($reviewer->isExternal() && $reviewer->status === 'pending') {
+            ReviewPanel::rejectExternal($reviewer);   // their seat goes back to the random draw
+
+            return back()->with('success', __(':name was not approved. Their seat will be filled at random.', ['name' => $reviewer->name]));
+        }
         $reviewer->update(['status' => 'rejected']);
 
         return back()->with('success', __(':name\'s application was rejected.', ['name' => $reviewer->name]));

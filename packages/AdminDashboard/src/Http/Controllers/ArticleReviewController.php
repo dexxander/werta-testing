@@ -7,10 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Submissions\Models\Submission;
 use Submissions\Models\SubmissionReview;
+use Submissions\Support\ReviewPanel;
 
 /**
- * Editorial workflow: assign verified reviewers, read their evaluations,
- * make the final decision, and publish free papers.
+ * Editorial workflow: each paper has an anonymous panel of 5 (author suggestions + random draw,
+ * see ReviewPanel). The editor approves outside reviewers, tops up the panel, reads the
+ * evaluations, decides once all 5 are in, and publishes free papers.
  * Premium papers go live once the author pays the publish fee.
  */
 class ArticleReviewController extends Controller
@@ -33,9 +35,10 @@ class ArticleReviewController extends Controller
 
         $counts = collect(self::FILTERS)->map(fn ($statuses) => Submission::whereIn('status', $statuses)->count());
         $reviewers = Reviewer::approved()->orderBy('name')->get();
+        $panel = $submissions->mapWithKeys(fn ($s) => [$s->id => ReviewPanel::progress($s)]);
         $selected = $submissions->firstWhere('id', (int) $request->query('open')) ?? $submissions->first();
 
-        return view('admindashboard::article-reviews', compact('role', 'submissions', 'counts', 'filter', 'reviewers', 'selected'));
+        return view('admindashboard::article-reviews', compact('role', 'submissions', 'counts', 'filter', 'reviewers', 'selected', 'panel'));
     }
 
     public function assign(string $role, Request $request, Submission $submission)
@@ -48,19 +51,30 @@ class ArticleReviewController extends Controller
 
         $review = SubmissionReview::firstOrNew(['submission_id' => $submission->id, 'reviewer_id' => $reviewer->id]);
         if ($review->exists && $review->status !== 'declined') {
-            return back()->with('success', __(':name is already assigned to this paper.', ['name' => $reviewer->name]));
+            return back()->with('success', __(':name is already on this panel.', ['name' => $reviewer->name]));
         }
-        $review->fill([
-            'status' => 'assigned', 'assigned_at' => now(), 'due_at' => now()->addDays((int) ($data['due_days'] ?? 14)),
-            'submitted_at' => null, 'show_on_article' => true, 'conflict_of_interest' => false,
-        ])->save();
+        if (! $review->exists && $submission->reviews()->whereIn('status', ReviewPanel::ACTIVE)->count() >= ReviewPanel::SIZE) {
+            return back()->with('success', __('The panel already has 5 reviewers.'));
+        }
+        $review->fill(['source' => 'admin', 'assigned_at' => now(), 'submitted_at' => null])->save();
+        ReviewPanel::invite($review);   // they still accept or decline by email
 
         if ($submission->status === 'submitted') {
             $submission->update(['status' => 'under_review']);
         }
 
         return redirect(url("/{$role}/reviews?open={$submission->id}"))
-            ->with('success', __(':name was assigned to review “:title”.', ['name' => $reviewer->name, 'title' => $submission->title]));
+            ->with('success', __(':name was invited to review “:title”.', ['name' => $reviewer->name, 'title' => $submission->title]));
+    }
+
+    /** Draw random internal reviewers for any empty seats. */
+    public function fill(string $role, Submission $submission)
+    {
+        $added = ReviewPanel::fill($submission);
+
+        return redirect(url("/{$role}/reviews?open={$submission->id}"))->with('success', $added
+            ? trans_choice(':count reviewer was drawn at random and invited.|:count reviewers were drawn at random and invited.', $added, ['count' => $added])
+            : __('No seats to fill, or no more internal reviewers available.'));
     }
 
     public function decide(string $role, Request $request, Submission $submission)
@@ -70,6 +84,10 @@ class ArticleReviewController extends Controller
             'access_type' => 'required|in:free,paid',
             'notes'       => 'nullable|string|max:2000',
         ]);
+
+        if (! ReviewPanel::progress($submission)['ready']) {
+            return back()->with('success', __('All 5 panel reviews must be completed before a decision.'));
+        }
 
         $status = ['accept' => 'accepted', 'revisions' => 'revisions_requested', 'reject' => 'rejected'][$data['decision']];
         $submission->update([

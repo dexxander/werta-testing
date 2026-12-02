@@ -9,6 +9,8 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
 use Submissions\Models\Submission;
 use Submissions\Support\ManuscriptTemplates;
+use Submissions\Support\ReviewPanel;
+use AdminDashboard\Models\Reviewer;
 
 class SubmissionController extends Controller
 {
@@ -62,6 +64,8 @@ class SubmissionController extends Controller
         return view('submissions::create', [
             'templates'  => ManuscriptTemplates::all(),
             'guidelines' => ManuscriptTemplates::guidelines(),
+            // Internal pool only. Authors pick people they know; names are never shown publicly.
+            'panelReviewers' => Reviewer::approved()->internal()->orderBy('name')->get(),
         ]);
     }
 
@@ -80,7 +84,25 @@ class SubmissionController extends Controller
             'paper_file'  => 'nullable|file|mimes:pdf,doc,docx|max:10240',
             'visibility'  => 'required|in:public,private',
             'access_type' => 'required|in:free,paid',
+            // Suggested reviewers: up to 2 in total, internal and/or outside.
+            'suggested_reviewers'   => 'nullable|array|max:' . ReviewPanel::MAX_SUGGESTED,
+            'suggested_reviewers.*' => 'integer|exists:reviewers,id',
+            'external'              => 'nullable|array|max:' . ReviewPanel::MAX_SUGGESTED,
+            'external.*.name'        => 'nullable|string|max:120',
+            'external.*.position'    => 'required_with:external.*.name|nullable|string|max:120',
+            'external.*.title'       => 'required_with:external.*.name|nullable|string|max:120',
+            'external.*.institution' => 'required_with:external.*.name|nullable|string|max:160',
+            'external.*.email'       => 'required_with:external.*.name|nullable|email|max:160',
+            'external.*.phone'       => 'nullable|string|max:40',
+            'external.*.cv'          => 'required_with:external.*.name|nullable|file|mimes:pdf,doc,docx|max:5120',
         ]);
+
+        $internalIds = array_values(array_filter($data['suggested_reviewers'] ?? []));
+        $externals = array_values(array_filter($data['external'] ?? [], fn ($x) => ! empty($x['name'])));
+        if (count($internalIds) + count($externals) > ReviewPanel::MAX_SUGGESTED) {
+            return back()->withInput()->withErrors('You can suggest up to 2 reviewers in total.');
+        }
+        unset($data['suggested_reviewers'], $data['external']);
 
         if (empty($data['content']) && ! $request->hasFile('paper_file')) {
             return back()->withInput()->withErrors('Please either write your content or upload a paper file.');
@@ -102,7 +124,7 @@ class SubmissionController extends Controller
 
         unset($data['paper_file']);
 
-        Submission::create([
+        $submission = Submission::create([
             ...$data,
             'author_role'  => $role,
             'author_name'  => $name,
@@ -110,8 +132,14 @@ class SubmissionController extends Controller
             'submitted_at' => now(),
         ]);
 
+        foreach ($externals as $i => $x) {
+            $externals[$i]['cv_path'] = $x['cv']->store('reviewer-cvs', 'local');   // private disk: admin only
+            unset($externals[$i]['cv']);
+        }
+        ReviewPanel::start($submission, $internalIds, $externals);
+
         return redirect()->route('submissions.index')
-            ->with('success', 'Your submission has been received and is pending review.');
+            ->with('success', 'Your submission has been received. A panel of 5 anonymous reviewers is being invited.');
     }
 
     private function generateUniqueSlug(string $title): string
@@ -137,11 +165,24 @@ class SubmissionController extends Controller
 
         abort_unless($submission->author_role === $role && $submission->author_name === $name, 403);
 
-        $reviews = $submission->reviews()->with('reviewer')->where('status', 'completed')->orderBy('submitted_at')->get();
-        $pendingReviews = $submission->reviews()->where('status', 'assigned')->count();
+        // Anonymous to the author: no reviewer names or titles are passed to the view.
+        $reviews = $submission->completedReviews()->orderBy('submitted_at')->get();
+        $pendingReviews = $submission->reviews()->whereIn('status', ['invited', 'assigned'])->count();
+        $panel = ReviewPanel::progress($submission);
+        // The author's own suggestions (they already know these names).
+        $suggestions = $submission->reviews()->with('reviewer')->where('source', 'suggested')->get()
+            ->map(fn ($r) => [
+                'name' => $r->reviewer->name,
+                'external' => $r->reviewer->isExternal(),
+                'state' => match (true) {
+                    $r->status === 'pending_approval' => 'pending',
+                    $r->reviewer->status === 'rejected' => 'rejected',
+                    default => 'invited',
+                },
+            ]);
         $copies = MockBilling::totalSales($submission);
 
-        return view('submissions::show', compact('submission', 'reviews', 'pendingReviews', 'copies'));
+        return view('submissions::show', compact('submission', 'reviews', 'pendingReviews', 'panel', 'suggestions', 'copies'));
     }
 
     /** DEMO: author pays the RM 80 publish fee for an accepted premium paper. */

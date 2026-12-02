@@ -20,11 +20,11 @@
                 'desc' => 'Has published premium papers. Sees the author studio, RM 1 per copy earnings and a public author page.',
                 'try' => ['Your Articles', 'Earnings', 'My author page']],
             'reviewer' => ['icon' => 'bi-patch-check', 'title' => 'Reviewer', 'name' => null,
-                'desc' => 'An approved professional. Evaluates assigned manuscripts and decides if they are suitable to sell.',
-                'try' => ['Open the review queue', 'Submit an evaluation']],
+                'desc' => 'A member of Werta\'s internal panel. Accepts invitations, evaluates manuscripts blind and says if they are suitable to sell.',
+                'try' => ['Accept an invitation', 'Submit an evaluation']],
             'admin' => ['icon' => 'bi-shield-lock', 'title' => 'Admin', 'name' => 'Admin User',
-                'desc' => 'Assigns reviewers, makes the final decision, approves reviewer applications, and reads the analytics.',
-                'try' => ['Article Reviews', 'Reviewers', 'Analytics and Revenue']],
+                'desc' => 'Approves outside reviewers\' CVs, fills review panels, decides once all 5 reviews are in, and follows the money flow.',
+                'try' => ['Article Reviews', 'Reviewers', 'Money flow']],
             'superadmin' => ['icon' => 'bi-shield-check', 'title' => 'Superadmin', 'name' => 'Superadmin User',
                 'desc' => 'Everything an admin sees, plus administrator accounts.',
                 'try' => ['Overview charts', 'Administrators']],
@@ -74,14 +74,25 @@
             @endforeach
         </div>
 
+        <a href="{{ route('demo.inbox') }}" class="wt-card wt-card--flat wt-mb d-flex align-items-center gap-3 text-decoration-none" style="color: var(--dark);">
+            <span class="demo-icon"><i class="bi bi-envelope-paper"></i></span>
+            <div class="flex-grow-1">
+                <div class="fw-bold">{{ __('Demo mailbox') }}</div>
+                <div class="wt-small wt-muted">{{ __('Review invitations Werta would email, with working Accept and Decline buttons.') }}</div>
+            </div>
+            <span class="wt-badge wt-badge--gold">{{ \App\Models\MockEmail::whereNull('read_at')->count() }} {{ __('unread') }}</span>
+        </a>
+
         <div class="wt-card wt-card--cream">
             <h2 class="wt-section-title" style="font-size: var(--text-xl);">{{ __('Suggested demo route') }}</h2>
             <ol class="mb-0 demo-steps">
                 <li>{{ __('Reader: open “Mindfulness for Exam Season”, read the free first pages, then top up and unlock it.') }}</li>
                 <li>{{ __('Reader: gift “Choosing a Career Path After SPM” to Parent User, and try the promo code WELCOME50.') }}</li>
                 <li>{{ __('Author: check Your Articles and Earnings, then open your public author page and its chart.') }}</li>
+                <li>{{ __('Author: write a paper, suggest up to 2 reviewers (or an outside reviewer with CV), and submit.') }}</li>
+                <li>{{ __('Mailbox: accept or decline the review invitations. A decline draws another reviewer at random.') }}</li>
                 <li>{{ __('Reviewer: evaluate “The Science of Teen Sleep Cycles” and mark whether it is suitable to sell.') }}</li>
-                <li>{{ __('Admin: assign a reviewer to “Managing Exam Anxiety”, make a decision, then read Analytics and Revenue.') }}</li>
+                <li>{{ __('Admin: approve Farid Hassan\'s CV for “Managing Exam Anxiety”, then open Money flow to trace every ringgit.') }}</li>
             </ol>
         </div>
     </div>

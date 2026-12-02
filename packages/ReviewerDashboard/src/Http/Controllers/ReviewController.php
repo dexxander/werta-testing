@@ -5,14 +5,17 @@ namespace ReviewerDashboard\Http\Controllers;
 use AdminDashboard\Models\Reviewer;
 use App\Support\DemoAuth;
 use Articles\Support\DemoStats;
+use Articles\Support\MockBilling;
+use Articles\Support\MoneyFlow;
+use Submissions\Support\ReviewPanel;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Submissions\Models\SubmissionReview;
 
 class ReviewController extends Controller
 {
-    /** Proposed honorarium per completed review (sen). Shown on the dashboard only. */
-    public const REVIEW_FEE = 4000;
+    /** Proposed honorarium per completed review (sen). Single setting lives in MockBilling. */
+    public const REVIEW_FEE = MockBilling::REVIEWER_FEE;
 
     public function dashboard()
     {
@@ -20,6 +23,7 @@ class ReviewController extends Controller
             return redirect()->route('reviewer.login');
         }
 
+        $invites = $reviewer->reviews()->with('submission')->where('status', 'invited')->latest('invited_at')->get();
         $queue = $reviewer->reviews()->with('submission')->where('status', 'assigned')->orderBy('due_at')->get();
         $completed = $reviewer->reviews()->with('submission')->where('status', 'completed')->latest('submitted_at')->get();
 
@@ -28,7 +32,7 @@ class ReviewController extends Controller
             'dueSoon'   => $queue->filter(fn ($r) => $r->due_at && $r->due_at->lte(now()->addDays(7)))->count(),
             'completed' => $completed->count(),
             'avgDays'   => round((float) $completed->avg(fn ($r) => $r->turnaroundDays()), 1),
-            'earned'    => $completed->count() * self::REVIEW_FEE,
+            'earned'    => MockBilling::REVIEWER_FEE_ON ? $completed->count() * self::REVIEW_FEE : 0,
         ];
 
         // Reviews completed per month (real rows, by completion month).
@@ -40,7 +44,7 @@ class ReviewController extends Controller
             }
         }
 
-        return view('reviewerdashboard::dashboard', compact('reviewer', 'queue', 'completed', 'stats', 'months'));
+        return view('reviewerdashboard::dashboard', compact('reviewer', 'invites', 'queue', 'completed', 'stats', 'months'));
     }
 
     public function completed()
@@ -68,6 +72,9 @@ class ReviewController extends Controller
         if (! $reviewer) {
             return redirect()->route('reviewer.login');
         }
+        if ($review->status === 'invited') {
+            return redirect()->route('reviewer.dashboard')->with('mock_error', __('Accept the invitation before you start the review.'));
+        }
         $review->load('submission');
 
         return view('reviewerdashboard::review', compact('reviewer', 'review'));
@@ -88,7 +95,6 @@ class ReviewController extends Controller
             'suggestions'    => 'nullable|string|max:3000',
             'confidential_notes' => 'nullable|string|max:2000',
             'no_conflict'    => 'accepted',
-            'show_on_article' => 'nullable|boolean',
         ];
         foreach (array_keys(SubmissionReview::CRITERIA) as $col) {
             $rules[$col] = 'required|integer|between:1,5';
@@ -106,13 +112,29 @@ class ReviewController extends Controller
             'suggestions'          => $data['suggestions'] ?? null,
             'confidential_notes'   => $data['confidential_notes'] ?? null,
             'conflict_of_interest' => false,
-            'show_on_article'      => $request->boolean('show_on_article'),
+            'show_on_article'      => false,   // reviewers are always anonymous
             'status'               => 'completed',
             'submitted_at'         => now(),
         ]);
 
+        MoneyFlow::reviewerFee($review);
+
         return redirect()->route('reviewer.dashboard')
             ->with('mock_ok', __('Evaluation submitted for “:title”. The editor will make the final decision.', ['title' => $review->submission->title]));
+    }
+
+    /** Accept or decline an invitation from the dashboard (same as the email buttons). */
+    public function respond(Request $request, SubmissionReview $review)
+    {
+        if (! $this->authorize($review)) {
+            return redirect()->route('reviewer.login');
+        }
+        $accept = $request->input('answer') === 'accept';
+        ReviewPanel::respond($review, $accept);
+
+        return redirect()->route('reviewer.dashboard')->with('mock_ok', $accept
+            ? __('Invitation accepted. The manuscript is now in your review queue.')
+            : __('Invitation declined. Another reviewer will be invited.'));
     }
 
     /** Decline, for example because of a conflict of interest. */
@@ -128,9 +150,10 @@ class ReviewController extends Controller
                 'confidential_notes' => $request->input('reason'),
                 'submitted_at' => now(),
             ]);
+            ReviewPanel::fill($review->submission);   // seat goes back to the random draw
         }
 
-        return redirect()->route('reviewer.dashboard')->with('mock_ok', __('Review declined. The editor will assign someone else.'));
+        return redirect()->route('reviewer.dashboard')->with('mock_ok', __('Review declined. Another reviewer will be invited.'));
     }
 
     /** The signed-in reviewer, if this review belongs to them. */

@@ -3,8 +3,7 @@
     'badgeIcon' => 'bi-patch-check',
     'portalLabel' => 'Reviewer Portal',
     'heading' => 'Reviewer Sign In',
-    'subheading' => 'For verified professionals who evaluate Werta articles.',
+    'subheading' => 'For Werta\'s internal review panel.',
     'postUrl' => url('/reviewer/login'),
-    'showRegisterLink' => true,
-    'registerUrl' => url('/reviewer/apply'),
+    'showRegisterLink' => false,
 ])

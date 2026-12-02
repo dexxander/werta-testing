@@ -124,7 +124,7 @@
 
                         <div class="space-y-2 text-sm">
                             <label class="flex items-start gap-2"><input type="checkbox" name="no_conflict" value="1" class="mt-1 accent-[#7B6B35]" required @checked(old('no_conflict'))> <span>{{ __('I have no conflict of interest with this manuscript or its author.') }}</span></label>
-                            <label class="flex items-start gap-2"><input type="hidden" name="show_on_article" value="0"><input type="checkbox" name="show_on_article" value="1" class="mt-1 accent-[#7B6B35]" @checked(old('show_on_article', '1') === '1')> <span>{{ __('Show my name on the article as a reviewer if it is published.') }}</span></label>
+                            <p class="flex items-start gap-2 text-xs text-gray-500"><i class="bi bi-incognito mt-0.5"></i> <span>{{ __('Your name is never shown to the author or to readers. Only the editor can see who reviewed the paper.') }}</span></p>
                         </div>
 
                         <button type="submit" class="w-full bg-gold hover:bg-primary text-dark hover:text-white font-semibold py-2.5 rounded-lg transition-colors shadow-sm">{{ __('Submit evaluation') }}</button>

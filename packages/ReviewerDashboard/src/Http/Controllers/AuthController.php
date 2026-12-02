@@ -53,46 +53,4 @@ class AuthController extends Controller
 
         return redirect('/');
     }
-
-    /** Public application form for professionals who want to review. */
-    public function showApply()
-    {
-        return view('reviewerdashboard::apply');
-    }
-
-    public function apply(Request $request)
-    {
-        $data = $request->validate([
-            'name'            => 'required|string|max:120',
-            'email'           => 'required|email|max:160|unique:reviewers,email',
-            'title'           => 'required|string|max:120',
-            'field'           => 'required|in:' . implode(',', array_keys(Submission::CATEGORIES)),
-            'institution'     => 'nullable|string|max:160',
-            'qualifications'  => 'required|string|max:160',
-            'registration_no' => 'nullable|string|max:60',
-            'bio'             => 'nullable|string|max:1000',
-            'proof'           => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
-            'agree'           => 'accepted',
-        ]);
-
-        $slug = Str::slug($data['name']);
-        $base = $slug;
-        $i = 1;
-        while (Reviewer::where('slug', $slug)->exists()) {
-            $slug = $base . '-' . ++$i;
-        }
-
-        Reviewer::create([
-            'name' => $data['name'], 'slug' => $slug, 'email' => $data['email'], 'title' => $data['title'],
-            'field' => $data['field'], 'institution' => $data['institution'] ?? null,
-            'qualifications' => $data['qualifications'], 'registration_no' => $data['registration_no'] ?? null,
-            'bio' => $data['bio'] ?? null,
-            // Credentials stay on the private disk; only admins should see them.
-            'proof_path' => $request->hasFile('proof') ? $request->file('proof')->store('reviewer-proofs', 'local') : null,
-            'status' => 'pending', 'show_publicly' => true,
-        ]);
-
-        return redirect()->route('reviewer.apply')
-            ->with('mock_ok', __('Thank you. Your application was received. An admin will verify your credentials before you can review.'));
-    }
 }

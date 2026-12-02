@@ -71,6 +71,7 @@ class SiteText
     public static function clientCatalog(): array
     {
         $keys = [
+            ':used of :max suggested. Remaining seats are filled at random.',
             'The Adaptive Innovator', 'The Caring Free-Spirit', 'The Creative Seeker',
             'The Dedicated Supporter', 'The Deep Conceptualizer', 'The Dynamic Problem-Solver',
             'The Empathetic Harmonizer', 'The Gentle Observer', 'The Grounded Analyst',

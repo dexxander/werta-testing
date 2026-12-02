@@ -7378,5 +7378,725 @@
   "You see their scores and comments in Your Articles.": [
     "Anda boleh melihat skor dan ulasan mereka dalam Artikel Anda.",
     "您可以在“您的文章”中查看评分和意见。"
+  ],
+  ":used of :max suggested. Remaining seats are filled at random.": [
+    ":used daripada :max dicadangkan. Tempat selebihnya diisi secara rawak.",
+    "已推荐 :used / :max 位。其余席位将随机分配。"
+  ],
+  ":name is already on this panel.": [
+    ":name sudah berada dalam panel ini.",
+    ":name 已在此评审小组中。"
+  ],
+  "The panel already has 5 reviewers.": [
+    "Panel ini sudah mempunyai 5 penilai.",
+    "该小组已有 5 位评审。"
+  ],
+  ":name was invited to review “:title”.": [
+    ":name telah dijemput untuk menilai “:title”.",
+    "已邀请 :name 评审《:title》。"
+  ],
+  ":count reviewer was drawn at random and invited.|:count reviewers were drawn at random and invited.": [
+    ":count penilai dipilih secara rawak dan dijemput.|:count penilai dipilih secara rawak dan dijemput.",
+    "已随机抽选并邀请 :count 位评审。|已随机抽选并邀请 :count 位评审。"
+  ],
+  "No seats to fill, or no more internal reviewers available.": [
+    "Tiada tempat untuk diisi, atau tiada lagi penilai dalaman.",
+    "没有空缺席位，或已无可用的内部评审。"
+  ],
+  "All 5 panel reviews must be completed before a decision.": [
+    "Kesemua 5 penilaian panel mesti siap sebelum keputusan dibuat.",
+    "必须完成全部 5 份评审后才能做出决定。"
+  ],
+  ":name was approved and has been emailed an invitation to review.": [
+    ":name telah diluluskan dan jemputan menilai telah dihantar melalui e-mel.",
+    ":name 已获批准，并已通过电子邮件收到评审邀请。"
+  ],
+  ":name was not approved. Their seat will be filled at random.": [
+    ":name tidak diluluskan. Tempat mereka akan diisi secara rawak.",
+    ":name 未获批准，其席位将随机补上。"
+  ],
+  "Each paper gets an anonymous panel of 5: up to 2 author suggestions plus a random draw. Decide once all 5 reviews are in.": [
+    "Setiap kertas dinilai oleh panel tanpa nama seramai 5 orang: sehingga 2 cadangan penulis dan selebihnya dipilih secara rawak. Buat keputusan selepas kesemua 5 penilaian diterima.",
+    "每篇论文由 5 位匿名评审组成小组：最多 2 位由作者推荐，其余随机抽选。收齐 5 份评审后再做决定。"
+  ],
+  ":done of :size reviews in": [
+    ":done daripada :size penilaian diterima",
+    "已收到 :done / :size 份评审"
+  ],
+  ":count CV to approve|:count CVs to approve": [
+    ":count CV untuk diluluskan|:count CV untuk diluluskan",
+    ":count 份简历待审批|:count 份简历待审批"
+  ],
+  "Review panel": [
+    "Panel penilai",
+    "评审小组"
+  ],
+  ":done of :size completed · :accepted accepted · :invited awaiting reply": [
+    ":done daripada :size siap · :accepted menerima · :invited menunggu jawapan",
+    "已完成 :done / :size · :accepted 位已接受 · :invited 位待回复"
+  ],
+  "names visible to editors only": [
+    "nama hanya dilihat oleh editor",
+    "姓名仅编辑可见"
+  ],
+  "Outside": [
+    "Luar",
+    "外部"
+  ],
+  "Awaiting CV approval": [
+    "Menunggu kelulusan CV",
+    "等待简历审批"
+  ],
+  "Invited :date": [
+    "Dijemput :date",
+    ":date 已邀请"
+  ],
+  "No panel yet.": [
+    "Belum ada panel.",
+    "尚未组成评审小组。"
+  ],
+  ":count empty seat on the panel.|:count empty seats on the panel.": [
+    ":count tempat kosong dalam panel.|:count tempat kosong dalam panel.",
+    "小组中有 :count 个空缺席位。|小组中有 :count 个空缺席位。"
+  ],
+  "Fill at random": [
+    "Isi secara rawak",
+    "随机补位"
+  ],
+  "Or invite a specific reviewer": [
+    "Atau jemput penilai tertentu",
+    "或邀请指定评审"
+  ],
+  "Invite": [
+    "Jemput",
+    "邀请"
+  ],
+  "All :n panel reviews are in.": [
+    "Kesemua :n penilaian panel telah diterima.",
+    "全部 :n 份评审已收齐。"
+  ],
+  "Available once all :n panel reviews are in (:done so far).": [
+    "Tersedia selepas kesemua :n penilaian panel diterima (:done setakat ini).",
+    "收齐全部 :n 份评审后可用（目前 :done 份）。"
+  ],
+  "Money flow": [
+    "Aliran wang",
+    "资金流向"
+  ],
+  "Werta's internal review panel. Outside reviewers suggested by authors join only after you approve their CV.": [
+    "Panel penilai dalaman Werta. Penilai luar yang dicadangkan oleh penulis hanya menyertai selepas anda meluluskan CV mereka.",
+    "Werta 内部评审小组。作者推荐的外部评审须经您审批简历后方可加入。"
+  ],
+  "Awaiting approval": [
+    "Menunggu kelulusan",
+    "待审批"
+  ],
+  "Outside reviewer": [
+    "Penilai luar",
+    "外部评审"
+  ],
+  "Internal": [
+    "Dalaman",
+    "内部"
+  ],
+  "Suggested": [
+    "Dicadangkan",
+    "推荐日期"
+  ],
+  "Added": [
+    "Ditambah",
+    "加入日期"
+  ],
+  "Phone": [
+    "Telefon",
+    "电话"
+  ],
+  "Suggested by author": [
+    "Dicadangkan oleh penulis",
+    "作者推荐"
+  ],
+  ":count paper waiting|:count papers waiting": [
+    ":count kertas menunggu|:count kertas menunggu",
+    ":count 篇论文等待中|:count 篇论文等待中"
+  ],
+  "View CV": [
+    "Lihat CV",
+    "查看简历"
+  ],
+  ":name pack top-up": [
+    "Tambah nilai pek :name",
+    ":name 套餐充值"
+  ],
+  "Author share: :title": [
+    "Bahagian penulis: :title",
+    "作者分成：:title"
+  ],
+  "Publish fee: :title": [
+    "Yuran penerbitan: :title",
+    "出版费：:title"
+  ],
+  "Withdrawal to bank": [
+    "Pengeluaran ke bank",
+    "提现至银行"
+  ],
+  "A panel of 5 anonymous reviewers from Werta's professional panel checks accuracy, ethics and whether a paper is ready to be sold.": [
+    "Panel 5 penilai tanpa nama daripada panel profesional Werta menyemak ketepatan, etika dan sama ada kertas sedia untuk dijual.",
+    "由 Werta 专业评审库中的 5 位匿名评审检查准确性、伦理，以及论文是否适合出售。"
+  ],
+  "Submit a paper": [
+    "Hantar kertas",
+    "投稿论文"
+  ],
+  "AI summary": [
+    "Ringkasan AI",
+    "AI 摘要"
+  ],
+  ":count min read|:count min read": [
+    ":count min bacaan|:count min bacaan",
+    "阅读约 :count 分钟|阅读约 :count 分钟"
+  ],
+  "Summarising…": [
+    "Sedang meringkaskan…",
+    "正在生成摘要…"
+  ],
+  "In short": [
+    "Secara ringkas",
+    "简而言之"
+  ],
+  "What you can do": [
+    "Apa yang boleh anda lakukan",
+    "您可以这样做"
+  ],
+  "Who it is for": [
+    "Untuk siapa",
+    "适合谁"
+  ],
+  "What's inside": [
+    "Kandungan",
+    "内容概览"
+  ],
+  "Unlock the paper to see its key points and practical takeaways.": [
+    "Buka kertas ini untuk melihat perkara utama dan panduan praktikal.",
+    "解锁论文即可查看要点和实用建议。"
+  ],
+  "This paper is a PDF, so the summary is based on its abstract.": [
+    "Kertas ini dalam PDF, jadi ringkasan berdasarkan abstraknya.",
+    "本论文为 PDF，因此摘要基于其摘要部分生成。"
+  ],
+  "Generated automatically from the paper. It may miss nuance, so read the full paper before acting on it.": [
+    "Dijana secara automatik daripada kertas. Ia mungkin terlepas butiran halus, jadi baca kertas penuh sebelum bertindak.",
+    "根据论文自动生成，可能遗漏细节，采取行动前请阅读全文。"
+  ],
+  "Peer reviewed by :count anonymous reviewer|Peer reviewed by :count anonymous reviewers": [
+    "Dinilai rakan sebidang oleh :count penilai tanpa nama|Dinilai rakan sebidang oleh :count penilai tanpa nama",
+    "经 :count 位匿名评审同行评审|经 :count 位匿名评审同行评审"
+  ],
+  "Double-blind review by verified professionals. Reviewer names are kept private to avoid bias.": [
+    "Penilaian dua hala tanpa nama oleh profesional yang disahkan. Nama penilai dirahsiakan untuk mengelakkan berat sebelah.",
+    "由认证专业人士进行双盲评审。为避免偏见，评审姓名保密。"
+  ],
+  "Accept the invitation before you start the review.": [
+    "Terima jemputan sebelum anda mula menilai.",
+    "请先接受邀请再开始评审。"
+  ],
+  "Invitation accepted. The manuscript is now in your review queue.": [
+    "Jemputan diterima. Manuskrip kini dalam baris gilir penilaian anda.",
+    "已接受邀请，稿件已加入您的评审队列。"
+  ],
+  "Invitation declined. Another reviewer will be invited.": [
+    "Jemputan ditolak. Penilai lain akan dijemput.",
+    "已拒绝邀请，系统将邀请另一位评审。"
+  ],
+  "Review declined. Another reviewer will be invited.": [
+    "Penilaian ditolak. Penilai lain akan dijemput.",
+    "已拒绝评审，系统将邀请另一位评审。"
+  ],
+  "proposed :rm per review": [
+    "cadangan :rm setiap penilaian",
+    "拟每份评审 :rm"
+  ],
+  "not paid (staff duty)": [
+    "tidak dibayar (tugas kakitangan)",
+    "无报酬（员工职责）"
+  ],
+  "Invitations": [
+    "Jemputan",
+    "邀请"
+  ],
+  "Accept to add the manuscript to your queue. Decline if you have a conflict of interest or it is outside your expertise.": [
+    "Terima untuk menambah manuskrip ke baris gilir anda. Tolak jika ada konflik kepentingan atau di luar kepakaran anda.",
+    "接受后稿件将加入您的队列。如有利益冲突或超出您的专业领域，请拒绝。"
+  ],
+  "Decline": [
+    "Tolak",
+    "拒绝"
+  ],
+  "Accepted :date": [
+    "Diterima :date",
+    ":date 已接受"
+  ],
+  "Your name is never shown to the author or to readers. Only the editor can see who reviewed the paper.": [
+    "Nama anda tidak akan ditunjukkan kepada penulis atau pembaca. Hanya editor boleh melihat siapa yang menilai kertas.",
+    "您的姓名不会向作者或读者显示，只有编辑能看到评审人。"
+  ],
+  "Suggested Reviewers": [
+    "Penilai Dicadangkan",
+    "推荐评审"
+  ],
+  "optional": [
+    "pilihan",
+    "可选"
+  ],
+  "Every paper is evaluated by a panel of :n anonymous reviewers. If you know reviewers on Werta's panel, suggest up to :max. The remaining seats are filled at random.": [
+    "Setiap kertas dinilai oleh panel :n penilai tanpa nama. Jika anda mengenali penilai dalam panel Werta, cadangkan sehingga :max orang. Tempat selebihnya diisi secara rawak.",
+    "每篇论文由 :n 位匿名评审组成的小组评审。如果您认识 Werta 评审库中的评审，最多可推荐 :max 位，其余席位随机分配。"
+  ],
+  "Suggest an outside reviewer": [
+    "Cadangkan penilai luar",
+    "推荐外部评审"
+  ],
+  "Someone outside Werta's panel must be approved first. Upload their CV and contact details. An admin checks them, then the reviewer receives an email to accept or decline.": [
+    "Penilai di luar panel Werta perlu diluluskan dahulu. Muat naik CV dan butiran hubungan mereka. Pentadbir akan menyemak, kemudian penilai menerima e-mel untuk menerima atau menolak.",
+    "Werta 评审库以外的人员须先获批准。请上传其简历和联系方式。管理员审核后，该评审将收到电子邮件，可选择接受或拒绝。"
+  ],
+  "e.g. Dr., Registered Counsellor": [
+    "cth. Dr., Kaunselor Berdaftar",
+    "例如：博士、注册辅导员"
+  ],
+  "Position": [
+    "Jawatan",
+    "职位"
+  ],
+  "e.g. Senior Lecturer": [
+    "cth. Pensyarah Kanan",
+    "例如：高级讲师"
+  ],
+  "Institution": [
+    "Institusi",
+    "机构"
+  ],
+  "CV": [
+    "CV",
+    "简历"
+  ],
+  "PDF or Word document, max 5MB. Seen only by Werta admins.": [
+    "Dokumen PDF atau Word, maks 5MB. Hanya dilihat oleh pentadbir Werta.",
+    "PDF 或 Word 文档，最大 5MB，仅 Werta 管理员可见。"
+  ],
+  "A panel of 5 reviewers is formed: your suggestions plus reviewers drawn at random.": [
+    "Panel 5 penilai dibentuk: cadangan anda serta penilai yang dipilih secara rawak.",
+    "组成 5 人评审小组：包括您的推荐人选及随机抽选的评审。"
+  ],
+  "Each reviewer accepts or declines by email. Declined seats are filled again at random.": [
+    "Setiap penilai menerima atau menolak melalui e-mel. Tempat yang ditolak diisi semula secara rawak.",
+    "每位评审通过电子邮件接受或拒绝。被拒绝的席位会重新随机补上。"
+  ],
+  "Reviews are double-blind: reviewers do not see your name, and you never see theirs.": [
+    "Penilaian dua hala tanpa nama: penilai tidak melihat nama anda, dan anda tidak melihat nama mereka.",
+    "评审为双盲：评审看不到您的姓名，您也看不到他们的姓名。"
+  ],
+  "Once all 5 reviews are in, the editor accepts, asks for revisions, or declines.": [
+    "Selepas kesemua 5 penilaian diterima, editor menerima, meminta pindaan, atau menolak.",
+    "收齐 5 份评审后，编辑将决定录用、要求修改或拒稿。"
+  ],
+  ":done of :size reviews completed": [
+    ":done daripada :size penilaian siap",
+    "已完成 :done / :size 份评审"
+  ],
+  "Double-blind review: reviewers do not see your name, and their names are never shown to you or to readers.": [
+    "Penilaian dua hala tanpa nama: penilai tidak melihat nama anda, dan nama mereka tidak ditunjukkan kepada anda atau pembaca.",
+    "双盲评审：评审看不到您的姓名，他们的姓名也不会向您或读者显示。"
+  ],
+  "Your suggested reviewers": [
+    "Penilai yang anda cadangkan",
+    "您推荐的评审"
+  ],
+  "outside reviewer": [
+    "penilai luar",
+    "外部评审"
+  ],
+  "Not approved, seat filled at random": [
+    "Tidak diluluskan, tempat diisi secara rawak",
+    "未获批准，席位已随机补上"
+  ],
+  "Invited": [
+    "Dijemput",
+    "已邀请"
+  ],
+  "anonymous": [
+    "tanpa nama",
+    "匿名"
+  ],
+  "Demo mailbox": [
+    "Peti mel demo",
+    "演示邮箱"
+  ],
+  "Review invitations Werta would email, with working Accept and Decline buttons.": [
+    "Jemputan menilai yang akan dihantar Werta melalui e-mel, dengan butang Terima dan Tolak yang berfungsi.",
+    "Werta 将通过电子邮件发送的评审邀请，附有可用的接受和拒绝按钮。"
+  ],
+  "unread": [
+    "belum dibaca",
+    "未读"
+  ],
+  "Author: write a paper, suggest up to 2 reviewers (or an outside reviewer with CV), and submit.": [
+    "Penulis: tulis kertas, cadangkan sehingga 2 penilai (atau penilai luar dengan CV), dan hantar.",
+    "作者：撰写论文，推荐最多 2 位评审（或附简历推荐外部评审），然后提交。"
+  ],
+  "Mailbox: accept or decline the review invitations. A decline draws another reviewer at random.": [
+    "Peti mel: terima atau tolak jemputan menilai. Penolakan akan memilih penilai lain secara rawak.",
+    "邮箱：接受或拒绝评审邀请。拒绝后会随机抽选另一位评审。"
+  ],
+  "Admin: approve Farid Hassan's CV for “Managing Exam Anxiety”, then open Money flow to trace every ringgit.": [
+    "Pentadbir: luluskan CV Farid Hassan untuk “Managing Exam Anxiety”, kemudian buka Aliran wang untuk menjejak setiap ringgit.",
+    "管理员：批准 Farid Hassan 对《Managing Exam Anxiety》的简历，然后打开资金流向追踪每一令吉。"
+  ],
+  "This invitation has already been answered.": [
+    "Jemputan ini sudah dijawab.",
+    "此邀请已回复。"
+  ],
+  "Invitation accepted. The paper is now in the reviewer's queue.": [
+    "Jemputan diterima. Kertas kini dalam baris gilir penilai.",
+    "已接受邀请，论文已加入评审的队列。"
+  ],
+  "Invitation declined. Another reviewer was drawn at random and invited.": [
+    "Jemputan ditolak. Penilai lain telah dipilih secara rawak dan dijemput.",
+    "已拒绝邀请，已随机抽选并邀请另一位评审。"
+  ],
+  "Cash": [
+    "Tunai",
+    "现金"
+  ],
+  "Tokens": [
+    "Token",
+    "代币"
+  ],
+  "Reader pays cash for a token pack.": [
+    "Pembaca membayar tunai untuk pek token.",
+    "读者用现金购买代币套餐。"
+  ],
+  ":p% of every cash payment.": [
+    ":p% daripada setiap bayaran tunai.",
+    "每笔现金付款的 :p%。"
+  ],
+  "Free tokens from packs, promos and referrals. Costs Werta only when spent.": [
+    "Token percuma daripada pek, promosi dan rujukan. Hanya menjadi kos Werta apabila dibelanjakan.",
+    "来自套餐、促销和推荐的免费代币，仅在使用时才产生 Werta 的成本。"
+  ],
+  ":n tokens per paper, bought or gifted.": [
+    ":n token setiap kertas, dibeli atau dihadiahkan.",
+    "每篇论文 :n 代币，购买或赠送。"
+  ],
+  ":n tokens a month. Authors earn nothing from these reads.": [
+    ":n token sebulan. Penulis tidak memperoleh apa-apa daripada bacaan ini.",
+    "每月 :n 代币，作者不从这些阅读中获得收入。"
+  ],
+  ":rm per copy bought or gifted.": [
+    ":rm setiap salinan dibeli atau dihadiahkan.",
+    "每售出或赠送一份 :rm。"
+  ],
+  ":rm after a premium paper is accepted.": [
+    ":rm selepas kertas premium diterima.",
+    "付费论文录用后收取 :rm。"
+  ],
+  "Proposed :rm per completed review.": [
+    "Cadangan :rm setiap penilaian yang siap.",
+    "拟每完成一份评审 :rm。"
+  ],
+  "Switched off: reviewing is a staff duty.": [
+    "Dimatikan: menilai ialah tugas kakitangan.",
+    "已关闭：评审属员工职责。"
+  ],
+  "Author cashes out earnings (min :rm).": [
+    "Penulis mengeluarkan pendapatan (min :rm).",
+    "作者提取收入（最低 :rm）。"
+  ],
+  "Every ringgit and token, from the reader's top-up to the author's payout.": [
+    "Setiap ringgit dan token, daripada tambah nilai pembaca hingga bayaran kepada penulis.",
+    "每一令吉和每一枚代币，从读者充值到作者提现。"
+  ],
+  "DEMO DATA — this session is recorded live, earlier history is estimated": [
+    "DATA DEMO — sesi ini direkodkan secara langsung, sejarah terdahulu dianggarkan",
+    "演示数据 — 本次会话实时记录，此前历史为估算"
+  ],
+  "Cash received": [
+    "Tunai diterima",
+    "已收现金"
+  ],
+  "top-ups + publish fees": [
+    "tambah nilai + yuran penerbitan",
+    "充值 + 出版费"
+  ],
+  "Werta earnings": [
+    "Pendapatan Werta",
+    "Werta 收益"
+  ],
+  "after authors, reviewers and fees": [
+    "selepas penulis, penilai dan yuran",
+    "扣除作者、评审和手续费后"
+  ],
+  "Held for readers": [
+    "Dipegang untuk pembaca",
+    "为读者保管"
+  ],
+  "unused paid tokens": [
+    "token berbayar belum digunakan",
+    "未使用的付费代币"
+  ],
+  "Owed to authors": [
+    "Terhutang kepada penulis",
+    "应付作者"
+  ],
+  "earned, not yet withdrawn": [
+    "diperoleh, belum dikeluarkan",
+    "已赚取，尚未提现"
+  ],
+  "Reviewer honorarium": [
+    "Honorarium penilai",
+    "评审酬金"
+  ],
+  "proposed": [
+    "cadangan",
+    "拟议"
+  ],
+  "switched off": [
+    "dimatikan",
+    "已关闭"
+  ],
+  ":p% of cash in": [
+    ":p% daripada tunai masuk",
+    "现金收入的 :p%"
+  ],
+  "How money moves": [
+    "Bagaimana wang bergerak",
+    "资金如何流动"
+  ],
+  "Each rule, who pays whom, and the total so far.": [
+    "Setiap peraturan, siapa membayar siapa, dan jumlah setakat ini.",
+    "每条规则、谁付给谁，以及目前的总额。"
+  ],
+  "Where the money sits": [
+    "Di mana wang berada",
+    "资金所在"
+  ],
+  "Cash in the bank, less what Werta still owes, is Werta's own earnings.": [
+    "Tunai di bank, tolak apa yang masih terhutang oleh Werta, ialah pendapatan Werta sendiri.",
+    "银行现金减去 Werta 仍欠的款项，即为 Werta 自身的收益。"
+  ],
+  "Paid out to authors": [
+    "Dibayar kepada penulis",
+    "已付作者"
+  ],
+  "Bank balance": [
+    "Baki bank",
+    "银行余额"
+  ],
+  "Held for readers (unused tokens)": [
+    "Dipegang untuk pembaca (token belum digunakan)",
+    "为读者保管（未使用代币）"
+  ],
+  "Owed to reviewers": [
+    "Terhutang kepada penilai",
+    "应付评审"
+  ],
+  "Bonus tokens spent so far cost Werta :rm in papers given away. They bring in no cash, but the author still earns their share.": [
+    "Token bonus yang dibelanjakan setakat ini menelan kos :rm kepada Werta dalam kertas yang diberi percuma. Ia tidak membawa tunai, tetapi penulis tetap memperoleh bahagian mereka.",
+    "目前已使用的奖励代币让 Werta 免费送出了价值 :rm 的论文。这些代币不带来现金，但作者仍可获得分成。"
+  ],
+  "Journal": [
+    "Jurnal",
+    "流水账"
+  ],
+  ":count entry|:count entries": [
+    ":count catatan|:count catatan",
+    ":count 条记录|:count 条记录"
+  ],
+  "From → To": [
+    "Dari → Kepada",
+    "从 → 到"
+  ],
+  "Amount": [
+    "Jumlah",
+    "金额"
+  ],
+  "This session": [
+    "Sesi ini",
+    "本次会话"
+  ],
+  ":rm paid with bonus tokens": [
+    ":rm dibayar dengan token bonus",
+    ":rm 以奖励代币支付"
+  ],
+  "No entries yet.": [
+    "Belum ada catatan.",
+    "暂无记录。"
+  ],
+  "Gateway fee on :what": [
+    "Yuran gerbang untuk :what",
+    ":what 的支付网关费"
+  ],
+  "Review completed: :title": [
+    "Penilaian siap: :title",
+    "评审完成：:title"
+  ],
+  "Gateway fee on publish fee: :title": [
+    "Yuran gerbang untuk yuran penerbitan: :title",
+    "出版费的支付网关费：:title"
+  ],
+  ":count copy sold before this session: :title|:count copies sold before this session: :title": [
+    ":count salinan dijual sebelum sesi ini: :title|:count salinan dijual sebelum sesi ini: :title",
+    "本次会话前售出 :count 份：:title|本次会话前售出 :count 份：:title"
+  ],
+  "Author share (:count × :rm): :title": [
+    "Bahagian penulis (:count × :rm): :title",
+    "作者分成（:count × :rm）：:title"
+  ],
+  "Reader top-ups before this session (estimated)": [
+    "Tambah nilai pembaca sebelum sesi ini (anggaran)",
+    "本次会话前的读者充值（估算）"
+  ],
+  "Gateway fee on earlier top-ups": [
+    "Yuran gerbang untuk tambah nilai terdahulu",
+    "此前充值的支付网关费"
+  ],
+  "Invitation to review: “:title”": [
+    "Jemputan menilai: “:title”",
+    "评审邀请：《:title》"
+  ],
+  "Dear :name,\n\nWerta invites you to review a manuscript in :field. The review is double-blind: you will not see the author's name, and your name will never be shown to the author or to readers.\n\nTitle: :title\nAbstract: :abstract\n\nIf you accept, please return your evaluation within :days days. Choose Accept or Decline below. Decline if you have a conflict of interest or the topic is outside your expertise.\n\nThank you,\nWerta Editorial Office": [
+    "Kepada :name,\n\nWerta menjemput anda untuk menilai sebuah manuskrip dalam bidang :field. Penilaian ini dua hala tanpa nama: anda tidak akan melihat nama penulis, dan nama anda tidak akan ditunjukkan kepada penulis atau pembaca.\n\nTajuk: :title\nAbstrak: :abstract\n\nJika anda menerima, sila hantar penilaian anda dalam masa :days hari. Pilih Terima atau Tolak di bawah. Tolak jika anda mempunyai konflik kepentingan atau topik di luar kepakaran anda.\n\nTerima kasih,\nPejabat Editorial Werta",
+    ":name 您好：\n\nWerta 诚邀您评审一篇 :field 领域的稿件。本次评审为双盲：您不会看到作者姓名，您的姓名也不会向作者或读者显示。\n\n标题：:title\n摘要：:abstract\n\n如您接受，请在 :days 天内提交评审意见。请在下方选择接受或拒绝。如有利益冲突或题目超出您的专业领域，请选择拒绝。\n\n谢谢！\nWerta 编辑部"
+  ],
+  "Not provided.": [
+    "Tidak diberikan.",
+    "未提供。"
+  ],
+  "Back to demo accounts": [
+    "Kembali ke akaun demo",
+    "返回演示账户"
+  ],
+  "Sent emails": [
+    "E-mel dihantar",
+    "已发送邮件"
+  ],
+  "Emails Werta would send, such as review invitations. Nothing is really mailed. The Accept and Decline buttons work like the ones in the real email.": [
+    "E-mel yang akan dihantar oleh Werta, seperti jemputan menilai. Tiada e-mel sebenar dihantar. Butang Terima dan Tolak berfungsi seperti dalam e-mel sebenar.",
+    "Werta 将发送的电子邮件，例如评审邀请。不会真正发送。接受和拒绝按钮与真实邮件中的作用相同。"
+  ],
+  "No emails yet. Submit a paper to invite a review panel.": [
+    "Belum ada e-mel. Hantar kertas untuk menjemput panel penilai.",
+    "暂无邮件。提交论文即可邀请评审小组。"
+  ],
+  "Waiting for reply": [
+    "Menunggu jawapan",
+    "等待回复"
+  ],
+  "From": [
+    "Daripada",
+    "发件人"
+  ],
+  "To": [
+    "Kepada",
+    "收件人"
+  ],
+  "You declined this invitation.": [
+    "Anda telah menolak jemputan ini.",
+    "您已拒绝此邀请。"
+  ],
+  "You accepted this invitation. The paper is in your review queue.": [
+    "Anda telah menerima jemputan ini. Kertas berada dalam baris gilir penilaian anda.",
+    "您已接受此邀请，论文已在您的评审队列中。"
+  ],
+  "Random draw": [
+    "Pilihan rawak",
+    "随机抽选"
+  ],
+  "Added by editor": [
+    "Ditambah oleh editor",
+    "编辑添加"
+  ],
+  "Token top-up": [
+    "Tambah nilai token",
+    "代币充值"
+  ],
+  "Payment gateway fee": [
+    "Yuran gerbang pembayaran",
+    "支付网关费"
+  ],
+  "Paper sale": [
+    "Jualan kertas",
+    "论文销售"
+  ],
+  "Author share": [
+    "Bahagian penulis",
+    "作者分成"
+  ],
+  "Author withdrawal": [
+    "Pengeluaran penulis",
+    "作者提现"
+  ],
+  "Readers": [
+    "Pembaca",
+    "读者"
+  ],
+  "Payment gateway": [
+    "Gerbang pembayaran",
+    "支付网关"
+  ],
+  "Werta": [
+    "Werta",
+    "Werta"
+  ],
+  "Authors": [
+    "Penulis",
+    "作者"
+  ],
+  "Students, parents and teachers curious about the science behind teen health.": [
+    "Pelajar, ibu bapa dan guru yang ingin tahu tentang sains di sebalik kesihatan remaja.",
+    "对青少年健康背后科学感兴趣的学生、家长和教师。"
+  ],
+  "Students and parents dealing with friendships, peers and online life.": [
+    "Pelajar dan ibu bapa yang menangani persahabatan, rakan sebaya dan kehidupan dalam talian.",
+    "面对友谊、同伴和网络生活问题的学生和家长。"
+  ],
+  "Secondary school students and the parents who support their study.": [
+    "Pelajar sekolah menengah dan ibu bapa yang menyokong pembelajaran mereka.",
+    "中学生以及支持他们学习的家长。"
+  ],
+  "Students and families looking after their wellbeing.": [
+    "Pelajar dan keluarga yang menjaga kesejahteraan mereka.",
+    "关注自身身心健康的学生和家庭。"
+  ],
+  "Parents and carers of school-age children.": [
+    "Ibu bapa dan penjaga kanak-kanak usia sekolah.",
+    "学龄儿童的家长和照顾者。"
+  ],
+  "School leavers planning their next step, and their parents.": [
+    "Lepasan sekolah yang merancang langkah seterusnya, dan ibu bapa mereka.",
+    "规划下一步的毕业生及其家长。"
+  ],
+  "Students, parents and counsellors.": [
+    "Pelajar, ibu bapa dan kaunselor.",
+    "学生、家长和辅导员。"
+  ],
+  "A member of Werta's internal panel. Accepts invitations, evaluates manuscripts blind and says if they are suitable to sell.": [
+    "Ahli panel dalaman Werta. Menerima jemputan, menilai manuskrip tanpa nama dan menyatakan sama ada ia sesuai dijual.",
+    "Werta 内部评审库成员。接受邀请，盲审稿件，并判断是否适合出售。"
+  ],
+  "Accept an invitation": [
+    "Terima jemputan",
+    "接受邀请"
+  ],
+  "Approves outside reviewers' CVs, fills review panels, decides once all 5 reviews are in, and follows the money flow.": [
+    "Meluluskan CV penilai luar, mengisi panel penilai, membuat keputusan selepas kesemua 5 penilaian diterima, dan memantau aliran wang.",
+    "审批外部评审简历，补齐评审小组，收齐 5 份评审后做决定，并追踪资金流向。"
+  ],
+  "General": [
+    "Umum",
+    "综合"
+  ],
+  "For Werta's internal review panel.": [
+    "Untuk panel penilai dalaman Werta.",
+    "供 Werta 内部评审小组使用。"
   ]
 }

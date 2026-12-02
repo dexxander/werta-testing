@@ -30,6 +30,8 @@ class MockBilling
     public const GATEWAY_RATE      = 0.03;   // assumed gateway fee on cash taken
     public const MIN_WITHDRAW      = 2000;   // RM 20 minimum author withdrawal (sen)
     public const HOLD_DAYS         = 14;     // earnings held before withdrawal
+    public const REVIEWER_FEE      = 4000;   // PROPOSED RM 40 per completed review (sen), paid by Werta
+    public const REVIEWER_FEE_ON   = true;   // undecided: set false if reviewing is an unpaid staff duty
 
     /** Top-up packs. price in sen, tokens = paid tokens, bonus = free bonus tokens. */
     public const PACKS = [
@@ -183,6 +185,7 @@ class MockBilling
         $s['bonus'] += $tokens;
         $s['bonus_expires'] = now()->addDays(self::BONUS_EXPIRY_DAYS)->toDateString();
         self::ledger($s, $type, $desc, 0, $tokens);
+        MoneyFlow::record('bonus', $desc, self::tokensToSen($tokens), 0, null, self::viewer()[1] ?? null);
 
         $g = self::globals();
         $g['tokens_bonus_issued'] += $tokens;
@@ -252,6 +255,7 @@ class MockBilling
         $s['paid'] += $pack['tokens'];
         $s['topups']++;
         self::ledger($s, 'topup', __(':name pack (demo gateway)', ['name' => __($pack['name'])]), $pack['tokens'], 0, $pack['price']);
+        MoneyFlow::cashIn('topup', __(':name pack top-up', ['name' => __($pack['name'])]), $pack['price'], null, self::viewer()[1]);
 
         $g = self::globals();
         $g['topup_sen'] += $pack['price'];
@@ -361,11 +365,15 @@ class MockBilling
         return isset(self::state()['purchases'][$slug]);
     }
 
-    private static function recordSale(Submission $a): void
+    /** One copy sold (purchase or gift): tokens to Werta, RM 1 owed to the author. */
+    private static function recordSale(Submission $a, int $paidTokens, string $desc): void
     {
         $g = self::globals();
         $g['sales'][$a->slug] = ($g['sales'][$a->slug] ?? 0) + 1;
         self::saveGlobals($g);
+
+        MoneyFlow::tokenSpend('sale', $desc, self::ARTICLE_TOKENS, $paidTokens, $a->slug, self::viewer()[1] ?? null);
+        MoneyFlow::record('author_share', __('Author share: :title', ['title' => $a->title]), self::AUTHOR_PER_COPY, null, $a->slug, $a->author_name);
     }
 
     /** @return string|null error message, null on success */
@@ -388,7 +396,7 @@ class MockBilling
         $s['purchases'][$a->slug] = ['at' => now()->toDateTimeString(), 'via' => 'purchase', 'from' => null, 'tokens' => self::ARTICLE_TOKENS];
         self::ledger($s, 'purchase', __('Bought: :title', ['title' => $a->title]), -$split['paid'], -$split['bonus']);
         self::save($s);
-        self::recordSale($a);
+        self::recordSale($a, $split['paid'], __('Bought: :title', ['title' => $a->title]));
 
         return null;
     }
@@ -432,7 +440,7 @@ class MockBilling
         self::ledger($theirs, 'gift_in', __('Gift from :name: :title', ['name' => $from, 'title' => $a->title]), 0);
         self::saveFor($recipientKey, $theirs);
 
-        self::recordSale($a);
+        self::recordSale($a, $split['paid'], __('Gift to :name: :title', ['name' => $to['name'], 'title' => $a->title]));
         $g = self::globals();
         $g['gifts']++;
         self::saveGlobals($g);
@@ -456,6 +464,7 @@ class MockBilling
         $s['sub'] = ['active' => true, 'used' => [], 'renews' => now()->addMonth()->toDateString()];
         self::ledger($s, 'subscription', __('Monthly subscription'), -$split['paid'], -$split['bonus']);
         self::save($s);
+        MoneyFlow::tokenSpend('subscription', __('Monthly subscription'), self::SUB_TOKENS, $split['paid'], null, self::viewer()[1]);
 
         $g = self::globals();
         $g['sub_tokens'] += self::SUB_TOKENS;
@@ -506,6 +515,7 @@ class MockBilling
         $g = self::globals();
         $g['fees_paid'][$a->slug] = now()->toDateString();
         self::saveGlobals($g);
+        MoneyFlow::cashIn('publish_fee', __('Publish fee: :title', ['title' => $a->title]), self::PUBLISH_FEE, $a->slug, $a->author_name);
 
         return null;
     }
@@ -523,6 +533,7 @@ class MockBilling
         $g = self::globals();
         $g['withdrawals'][$key][] = ['at' => now()->toDateTimeString(), 'sen' => $sen];
         self::saveGlobals($g);
+        MoneyFlow::record('withdrawal', __('Withdrawal to bank'), $sen, null, null, self::viewer()[1]);
 
         return null;
     }

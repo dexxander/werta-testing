@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Submissions\Models\Submission;
 use Submissions\Models\SubmissionReview;
+use Submissions\Support\ReviewPanel;
 
 /**
  * DEMO data for articles, categories, reviews and the monetisation mock.
@@ -61,7 +62,8 @@ class SubmissionSeeder extends Seeder
                 SubmissionReview::updateOrCreate(
                     ['submission_id' => $submission->id, 'reviewer_id' => $reviewers[$r['by']]],
                     [
-                        'status' => $r['status'],
+                        'status' => $r['status'], 'source' => 'random',
+                        'invited_at' => now()->subDays($r['assigned']), 'responded_at' => now()->subDays($r['assigned']),
                         'score_accuracy' => $a, 'score_originality' => $o, 'score_clarity' => $c,
                         'score_relevance' => $rel, 'score_ethics' => $e,
                         'recommendation' => $r['rec'] ?? null,
@@ -70,12 +72,85 @@ class SubmissionSeeder extends Seeder
                         'suggestions' => $r['suggestions'] ?? null,
                         'confidential_notes' => $r['private'] ?? null,
                         'conflict_of_interest' => false,
-                        'show_on_article' => $r['show'] ?? true,
+                        'show_on_article' => false,   // reviewers are anonymous
                         'assigned_at' => now()->subDays($r['assigned']),
                         'due_at' => now()->subDays($r['assigned'])->addDays(14),
                         'submitted_at' => $done ? now()->subDays($r['done']) : null,
                     ]
                 );
+            }
+        }
+
+        $this->completePanels();
+    }
+
+    /**
+     * Every paper has a panel of 5. Decided and published papers get 5 completed reviews;
+     * "The Science of Teen Sleep Cycles" is mid-review; "Managing Exam Anxiety" shows the
+     * full invitation flow (author suggestion, outside reviewer awaiting CV approval, emails).
+     */
+    private function completePanels(): void
+    {
+        $pool = Reviewer::approved()->internal()->orderBy('id')->get();
+        $comments = [
+            'Well organised and practical. The advice is consistent with current guidance.',
+            'Clear for students and parents. A few sentences could be shorter, but it is ready.',
+            'Accurate and sensitive. Points readers to help where it matters.',
+            'Useful and relevant for Malaysian families. Good use of examples.',
+            'Balanced and evidence-based. No concerns about safety or privacy.',
+        ];
+
+        foreach (Submission::whereIn('status', ['published', 'accepted', 'revisions_requested', 'rejected', 'under_review'])->get() as $paper) {
+            $first = $paper->reviews()->where('status', 'completed')->first();
+            $days = (int) max(4, now()->diffInDays($paper->submitted_at, true));
+            $have = $paper->reviews()->pluck('reviewer_id')->all();
+            $need = ReviewPanel::SIZE - count($have);
+            $picks = $pool->whereNotIn('id', $have)->sortBy(fn ($r) => crc32($paper->slug . $r->email))->take($need)->values();
+
+            foreach ($picks as $i => $reviewer) {
+                $seed = crc32($paper->slug . $reviewer->email);
+                // Mid-review paper: one more done, one accepted and working, one still deciding.
+                $status = $paper->status === 'under_review' ? (['completed', 'assigned', 'invited'][$i] ?? 'invited') : 'completed';
+                $done = $status === 'completed';
+                $scores = array_map(fn ($k) => 4 + (($seed >> $k) & 1), [0, 1, 2, 3, 4]);
+                SubmissionReview::updateOrCreate(
+                    ['submission_id' => $paper->id, 'reviewer_id' => $reviewer->id],
+                    [
+                        'status' => $status, 'source' => 'random', 'show_on_article' => false, 'conflict_of_interest' => false,
+                        'invite_token' => $status === 'invited' ? Str::random(40) : null,
+                        'score_accuracy' => $done ? $scores[0] : null, 'score_originality' => $done ? $scores[1] : null,
+                        'score_clarity' => $done ? $scores[2] : null, 'score_relevance' => $done ? $scores[3] : null,
+                        'score_ethics' => $done ? $scores[4] : null,
+                        'recommendation' => $done ? ($first->recommendation ?? 'accept') : null,
+                        'suitable_for_sale' => $done && $paper->access_type === 'paid' ? ($first->suitable_for_sale ?? true) : null,
+                        'comments' => $done ? $comments[$seed % count($comments)] : null,
+                        'assigned_at' => now()->subDays($days - 1), 'invited_at' => now()->subDays($days - 1),
+                        'responded_at' => $status === 'invited' ? null : now()->subDays($days - 1),
+                        'due_at' => $status === 'invited' ? null : now()->subDays($days - 1)->addDays(ReviewPanel::DUE_DAYS),
+                        'submitted_at' => $done ? now()->subDays(max(1, $days - 2 - ($seed % 3))) : null,
+                    ]
+                );
+            }
+            // Invitations still waiting get their email in the demo inbox.
+            foreach ($paper->reviews()->where('status', 'invited')->get() as $r) {
+                if (! \App\Models\MockEmail::where('invite_token', $r->invite_token)->exists()) {
+                    ReviewPanel::invite($r);
+                }
+            }
+        }
+
+        // Fresh submission: the author suggested one internal reviewer and one outside reviewer.
+        $fresh = Submission::where('slug', 'managing-exam-anxiety-a-students-guide')->first();
+        if ($fresh && ! $fresh->reviews()->exists()) {
+            $lim = Reviewer::where('email', 'lim.weijie@example.com')->first();
+            $farid = Reviewer::where('email', 'farid.hassan@example.com')->first();
+            ReviewPanel::start($fresh, $lim ? [$lim->id] : [], $farid ? [[
+                'name' => $farid->name, 'email' => $farid->email, 'position' => $farid->position, 'title' => $farid->title,
+                'institution' => $farid->institution, 'phone' => $farid->phone, 'cv_path' => $farid->cv_path,
+            ]] : []);
+            // Lim already accepted by email; the random draws are still waiting for a reply.
+            if ($lim && ($r = $fresh->reviews()->where('reviewer_id', $lim->id)->first())) {
+                ReviewPanel::respond($r, true);
             }
         }
     }

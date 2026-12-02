@@ -185,8 +185,7 @@ class MonetisationMockTest extends TestCase
         $this->get('/articles/peer-support-circles-in-secondary-schools/subscribe')->assertOk()->assertSee('This article is free');
         $this->get('/authors/counselor/counselor-user')->assertOk()->assertSee('Readership by paper');
         $this->get('/authors/counselor/nobody')->assertNotFound();
-        $this->get('/reviewers/dr-aisyah-rahman')->assertOk()->assertSee('Papers reviewed');
-        $this->get('/reviewers/tan-mei-ling')->assertNotFound();   // chose to stay anonymous
+        $this->get('/reviewers/dr-aisyah-rahman')->assertNotFound();   // no public reviewer pages
 
         $this->withSession($this->client)->get('/wallet')->assertOk()->assertSee('WT-');
         $this->get('/articles/choosing-a-career-path-after-spm/subscribe')->assertOk()->assertSee('Option 3');
@@ -196,13 +195,13 @@ class MonetisationMockTest extends TestCase
         $this->post('/submissions/earnings/withdraw')->assertSessionHas('mock_ok');
     }
 
-    public function test_article_page_shows_named_reviewers_and_hides_anonymous_ones(): void
+    public function test_article_page_keeps_every_reviewer_anonymous(): void
     {
         $this->get('/articles/coping-with-social-media-pressure')
             ->assertOk()
-            ->assertSee('Dr. Aisyah Rahman')
-            ->assertDontSee('Tan Mei Ling')
-            ->assertSee('chose to stay anonymous');
+            ->assertSee('Peer reviewed by 5 anonymous reviewers')
+            ->assertDontSee('Dr. Aisyah Rahman')
+            ->assertDontSee('Tan Mei Ling');
     }
 
     public function test_new_submission_needs_a_category_and_stores_the_fixed_price(): void

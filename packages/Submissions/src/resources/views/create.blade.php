@@ -105,6 +105,63 @@
                 <div class="wt-help">{{ __('PDF or Word document, max 10MB.') }}</div>
             </div>
 
+            {{-- Section: Suggested reviewers (optional) --}}
+            @php
+                $picked = array_map('intval', old('suggested_reviewers', []));
+                $ext = old('external.0', []);
+            @endphp
+            <h2 class="form-section-title mt-4 pt-3" style="border-top: 1px solid rgba(123,107,53,.12);">{{ __('Suggested Reviewers') }} <span class="wt-muted wt-small fw-normal">({{ __('optional') }})</span></h2>
+            <p class="wt-help mt-0 mb-3">{{ __('Every paper is evaluated by a panel of :n anonymous reviewers. If you know reviewers on Werta\'s panel, suggest up to :max. The remaining seats are filled at random.', ['n' => \Submissions\Support\ReviewPanel::SIZE, 'max' => \Submissions\Support\ReviewPanel::MAX_SUGGESTED]) }}</p>
+
+            <div class="reviewer-pick-grid" id="reviewerPicks">
+                @foreach($panelReviewers as $rv)
+                    <label class="reviewer-pick">
+                        <input type="checkbox" name="suggested_reviewers[]" value="{{ $rv->id }}" @checked(in_array($rv->id, $picked, true))>
+                        <span>
+                            <strong>{{ $rv->name }}</strong>
+                            <small>{{ $rv->title }}@if($rv->field_label) · {{ __($rv->field_label) }}@endif</small>
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+            <div class="wt-help mt-2" id="suggestCount" data-max="{{ \Submissions\Support\ReviewPanel::MAX_SUGGESTED }}"></div>
+
+            <details class="external-box mt-3" @if(!empty($ext['name'])) open @endif>
+                <summary><i class="bi bi-person-plus"></i> {{ __('Suggest an outside reviewer') }}</summary>
+                <p class="wt-help mt-2">{{ __('Someone outside Werta\'s panel must be approved first. Upload their CV and contact details. An admin checks them, then the reviewer receives an email to accept or decline.') }}</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="wt-label" for="extName">{{ __('Full name') }}</label>
+                        <input id="extName" type="text" name="external[0][name]" value="{{ $ext['name'] ?? '' }}" class="wt-input" maxlength="120">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="wt-label" for="extTitle">{{ __('Title') }}</label>
+                        <input id="extTitle" type="text" name="external[0][title]" value="{{ $ext['title'] ?? '' }}" class="wt-input" maxlength="120" placeholder="{{ __('e.g. Dr., Registered Counsellor') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="wt-label" for="extPosition">{{ __('Position') }}</label>
+                        <input id="extPosition" type="text" name="external[0][position]" value="{{ $ext['position'] ?? '' }}" class="wt-input" maxlength="120" placeholder="{{ __('e.g. Senior Lecturer') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="wt-label" for="extInst">{{ __('Institution') }}</label>
+                        <input id="extInst" type="text" name="external[0][institution]" value="{{ $ext['institution'] ?? '' }}" class="wt-input" maxlength="160">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="wt-label" for="extEmail">{{ __('Email') }}</label>
+                        <input id="extEmail" type="email" name="external[0][email]" value="{{ $ext['email'] ?? '' }}" class="wt-input" maxlength="160">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="wt-label" for="extPhone">{{ __('Phone') }}</label>
+                        <input id="extPhone" type="text" name="external[0][phone]" value="{{ $ext['phone'] ?? '' }}" class="wt-input" maxlength="40">
+                    </div>
+                    <div class="col-12">
+                        <label class="wt-label" for="extCv">{{ __('CV') }}</label>
+                        <input id="extCv" type="file" name="external[0][cv]" accept=".pdf,.doc,.docx" class="wt-input">
+                        <div class="wt-help">{{ __('PDF or Word document, max 5MB. Seen only by Werta admins.') }}</div>
+                    </div>
+                </div>
+            </details>
+
             {{-- Section: Publication Options --}}
             <h2 class="form-section-title mt-4 pt-3" style="border-top: 1px solid rgba(123,107,53,.12);">{{ __('Publication Options') }}</h2>
             <div class="row g-4">
@@ -171,9 +228,10 @@
             <div class="wt-card wt-card--flat mt-3">
                 <div class="wt-card-label">{{ __('What happens next') }}</div>
                 <ol class="next-steps">
-                    <li>{{ __('Two verified reviewers evaluate your paper, usually within 14 days.') }}</li>
-                    <li>{{ __('You see their scores and comments in Your Articles.') }}</li>
-                    <li>{{ __('The editor accepts it, asks for revisions, or declines it.') }}</li>
+                    <li>{{ __('A panel of 5 reviewers is formed: your suggestions plus reviewers drawn at random.') }}</li>
+                    <li>{{ __('Each reviewer accepts or declines by email. Declined seats are filled again at random.') }}</li>
+                    <li>{{ __('Reviews are double-blind: reviewers do not see your name, and you never see theirs.') }}</li>
+                    <li>{{ __('Once all 5 reviews are in, the editor accepts, asks for revisions, or declines.') }}</li>
                     <li>{{ __('Accepted premium papers go live once the publish fee is paid.') }}</li>
                 </ol>
             </div>
@@ -201,6 +259,21 @@
             [field, abstract].forEach(el => el && el.addEventListener('input', update));
             update();
 
+            // Suggested reviewers: up to 2 in total (panel picks + outside reviewer).
+            const out = document.getElementById('suggestCount');
+            const boxes = [...document.querySelectorAll('#reviewerPicks input')];
+            const extName = document.getElementById('extName');
+            function limit() {
+                if (!out) return;
+                const max = Number(out.dataset.max);
+                const used = boxes.filter(b => b.checked).length + (extName && extName.value.trim() ? 1 : 0);
+                boxes.forEach(b => { b.disabled = !b.checked && used >= max; });
+                out.textContent = WertaI18n.t(':used of :max suggested. Remaining seats are filled at random.', { used, max });
+            }
+            boxes.forEach(b => b.addEventListener('change', limit));
+            extName && extName.addEventListener('input', limit);
+            limit();
+
             document.getElementById('insertTemplate')?.addEventListener('click', function () {
                 const type = (document.querySelector('input[name="template_type"]:checked') || {}).value || 'research';
                 const tpl = document.getElementById('tpl-' + type);
@@ -219,6 +292,15 @@
         .submit-layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
         .submit-layout > * { min-width: 0; }
         @media (min-width: 992px) { .submit-layout { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); } .submit-aside { position: sticky; top: 90px; } }
+        .reviewer-pick-grid { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+        .reviewer-pick { display: flex; gap: .65rem; align-items: flex-start; padding: .75rem .9rem; border-radius: var(--radius-md); background: var(--cream-light); box-shadow: var(--card-ring); cursor: pointer; }
+        .reviewer-pick input { margin-top: .25rem; accent-color: var(--primary); }
+        .reviewer-pick strong { display: block; font-size: var(--text-sm); color: var(--dark); }
+        .reviewer-pick small { color: var(--muted); font-size: var(--text-xs); }
+        .reviewer-pick:has(input:checked) { box-shadow: 0 0 0 2px var(--gold); background: #fff; }
+        .reviewer-pick:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+        .external-box { background: var(--cream-light); border: 1px dashed rgba(123,107,53,.35); border-radius: var(--radius-md); padding: .85rem 1rem; }
+        .external-box summary { cursor: pointer; font-weight: 700; color: var(--primary); }
         .template-box { background: var(--cream-light); border: 1px dashed rgba(123,107,53,.35); border-radius: var(--radius-md); padding: 1rem; margin-bottom: .9rem; }
         .template-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; }
         .template-option { cursor: pointer; margin: 0; }

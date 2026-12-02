@@ -278,9 +278,9 @@
             <div>
                 <p class="reviewer-band-eyebrow">{{ __('Checked by professionals') }}</p>
                 <h2 class="reviewer-band-title">{{ __('Every paper is reviewed by verified experts before it is published.') }}</h2>
-                <p class="reviewer-band-text">{{ __('Psychologists, educators and health professionals evaluate accuracy, ethics and whether a paper is ready to be sold.') }}</p>
+                <p class="reviewer-band-text">{{ __('A panel of 5 anonymous reviewers from Werta\'s professional panel checks accuracy, ethics and whether a paper is ready to be sold.') }}</p>
             </div>
-            <a href="{{ route('reviewer.apply') }}" class="btn-unlock-article text-decoration-none">{{ __('Apply to become a reviewer') }}</a>
+            <a href="{{ route('submissions.create') }}" class="btn-unlock-article text-decoration-none">{{ __('Submit a paper') }}</a>
         </section>
 
     </main>

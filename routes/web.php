@@ -38,6 +38,34 @@ Route::post('/demo/{persona}', function (Request $request, string $persona) {
     return redirect($to)->with('mock_ok', __('Signed in as a demo account.'));
 })->whereIn('persona', ['client', 'parent', 'counselor', 'reviewer', 'admin', 'superadmin'])->name('demo.login');
 
+/*
+| DEMO ONLY: mock mailbox. Emails the platform would send (review invitations) land here.
+| The Accept / Decline buttons stand in for the two buttons in the real email.
+*/
+Route::get('/demo/inbox', function (Request $request) {
+    abort_unless(\App\Support\DemoAuth::enabled(), 404);
+    $emails = \App\Models\MockEmail::latest('id')->get();
+    $open = $emails->firstWhere('id', (int) $request->query('open')) ?? $emails->first();
+    $open?->update(['read_at' => $open->read_at ?? now()]);
+    $invite = $open?->invite_token ? \Submissions\Models\SubmissionReview::where('invite_token', $open->invite_token)->first() : null;
+
+    return view('demo-inbox', compact('emails', 'open', 'invite'));
+})->name('demo.inbox');
+
+Route::post('/demo/inbox/{email}/respond', function (Request $request, \App\Models\MockEmail $email) {
+    abort_unless(\App\Support\DemoAuth::enabled(), 404);
+    $review = \Submissions\Models\SubmissionReview::where('invite_token', $email->invite_token)->firstOrFail();
+    if ($review->status !== 'invited') {
+        return back()->with('mock_error', __('This invitation has already been answered.'));
+    }
+    $accept = $request->input('answer') === 'accept';
+    \Submissions\Support\ReviewPanel::respond($review, $accept);
+
+    return redirect()->route('demo.inbox', ['open' => $email->id])->with('mock_ok', $accept
+        ? __('Invitation accepted. The paper is now in the reviewer\'s queue.')
+        : __('Invitation declined. Another reviewer was drawn at random and invited.'));
+})->name('demo.inbox.respond');
+
 Route::get('/about', function () {
     return view('about');
 });

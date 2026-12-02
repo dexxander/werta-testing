@@ -6,12 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 use Submissions\Models\Submission;
 use Submissions\Models\SubmissionReview;
 
-/** A verified professional who evaluates manuscripts before publication. */
+/**
+ * A verified professional who evaluates manuscripts before publication.
+ * origin = internal (organisation's own panel) or external (suggested by an author,
+ * admitted only after an admin approves their CV). Reviewers are never shown publicly.
+ */
 class Reviewer extends Model
 {
     protected $fillable = [
         'name', 'slug', 'title', 'field', 'institution', 'qualifications', 'registration_no',
         'email', 'bio', 'proof_path', 'status', 'show_publicly', 'approved_at',
+        'origin', 'position', 'phone', 'cv_path', 'suggested_by',
     ];
 
     protected $casts = [
@@ -37,5 +42,16 @@ class Reviewer extends Model
     public function scopeApproved($query)
     {
         return $query->where('status', 'approved');
+    }
+
+    /** The organisation's own reviewers: the pool authors pick from and random draws use. */
+    public function scopeInternal($query)
+    {
+        return $query->where('origin', 'internal');
+    }
+
+    public function isExternal(): bool
+    {
+        return $this->origin === 'external';
     }
 }

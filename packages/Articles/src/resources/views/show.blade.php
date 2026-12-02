@@ -34,7 +34,7 @@
                     <span class="meta-dot">•</span>
                 @endif
                 <span class="meta-tag">{{ $isPaid ? __('PREMIUM') : __('FREE') }}</span>
-                @if($reviews->count() || $anonymousReviews > 0)
+                @if($reviewSummary)
                     <span class="meta-dot">•</span>
                     <a href="#peer-review" class="meta-reviewed text-decoration-none"><i class="bi bi-patch-check-fill"></i> {{ __('Peer reviewed') }}</a>
                 @endif
@@ -88,6 +88,38 @@
                     <p>{{ $article->abstract }}</p>
                 </div>
             @endif
+
+            {{-- AI summary (optional reading aid; demo builds it from the paper's structure) --}}
+            <section class="ai-summary" id="ai-summary">
+                <button type="button" class="ai-summary-toggle" aria-expanded="false" aria-controls="aiSummaryBody">
+                    <span><i class="bi bi-stars"></i> {{ __('AI summary') }}</span>
+                    <span class="ai-summary-hint">{{ trans_choice(':count min read|:count min read', $summary['minutes'], ['count' => $summary['minutes']]) }} <i class="bi bi-chevron-down"></i></span>
+                </button>
+                <div class="ai-summary-loading" hidden><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span> {{ __('Summarising…') }}</div>
+                <div class="ai-summary-body" id="aiSummaryBody" hidden>
+                    @if($summary['tldr'])
+                        <div class="ai-block"><div class="ai-label">{{ __('In short') }}</div><p>{{ $summary['tldr'] }}</p></div>
+                    @endif
+                    @if($summary['points'])
+                        <div class="ai-block"><div class="ai-label">{{ __('Key points') }}</div><ul>@foreach($summary['points'] as $pt)<li>{{ $pt }}</li>@endforeach</ul></div>
+                    @endif
+                    @if($summary['takeaways'])
+                        <div class="ai-block"><div class="ai-label">{{ __('What you can do') }}</div><ul>@foreach($summary['takeaways'] as $tk)<li>{{ $tk }}</li>@endforeach</ul></div>
+                    @endif
+                    <div class="ai-grid">
+                        <div class="ai-block"><div class="ai-label">{{ __('Who it is for') }}</div><p>{{ $summary['audience'] }}</p></div>
+                        @if($summary['sections'])
+                            <div class="ai-block"><div class="ai-label">{{ __('What\'s inside') }}</div><p>{{ implode(' · ', $summary['sections']) }}</p></div>
+                        @endif
+                    </div>
+                    @if(!$summary['full'])
+                        <p class="ai-locked"><i class="bi bi-lock"></i> {{ __('Unlock the paper to see its key points and practical takeaways.') }}</p>
+                    @elseif($summary['abstract_only'])
+                        <p class="ai-locked"><i class="bi bi-file-earmark-pdf"></i> {{ __('This paper is a PDF, so the summary is based on its abstract.') }}</p>
+                    @endif
+                    <p class="ai-disclaimer">{{ __('Generated automatically from the paper. It may miss nuance, so read the full paper before acting on it.') }}</p>
+                </div>
+            </section>
 
             @if($hasAccess)
                 @if($isPaid && $viewer)
@@ -181,34 +213,24 @@
         {{-- ═══════════════════════════════════════════════════
              PEER REVIEW
         ═══════════════════════════════════════════════════ --}}
-        @if($reviews->count() || $anonymousReviews > 0)
+        @if($reviewSummary)
             <section class="review-panel" id="peer-review">
                 <div class="review-panel-head">
                     <i class="bi bi-patch-check-fill"></i>
                     <div>
-                        <h3>{{ __('Peer reviewed by verified professionals') }}</h3>
-                        <p>{{ __('Checked for accuracy, clarity, relevance and ethics before publication.') }}</p>
+                        <h3>{{ trans_choice('Peer reviewed by :count anonymous reviewer|Peer reviewed by :count anonymous reviewers', $reviewSummary['count'], ['count' => $reviewSummary['count']]) }}</h3>
+                        <p>{{ __('Double-blind review by verified professionals. Reviewer names are kept private to avoid bias.') }}</p>
                     </div>
+                    <div class="review-overall"><strong>{{ $reviewSummary['overall'] }}</strong><span>/5</span></div>
                 </div>
-                <div class="reviewer-cards">
-                    @foreach($reviews as $review)
-                        <a href="{{ route('public.reviewers.show', $review->reviewer->slug) }}" class="reviewer-card">
-                            <img src="{{ $review->reviewer->avatar_url }}" alt="{{ $review->reviewer->name }}" class="reviewer-avatar">
-                            <div class="min-w-0">
-                                <div class="reviewer-name">{{ $review->reviewer->name }} <span class="wt-badge wt-badge--green"><i class="bi bi-shield-check"></i> {{ __('Verified') }}</span></div>
-                                <div class="reviewer-role">{{ $review->reviewer->title }}@if($review->reviewer->institution) · {{ $review->reviewer->institution }}@endif</div>
-                                <div class="reviewer-meta">
-                                    @if($review->reviewer->field_label)<span><i class="bi bi-bookmark-star"></i> {{ __($review->reviewer->field_label) }}</span>@endif
-                                    @if($review->submitted_at)<span><i class="bi bi-calendar3"></i> {{ __('Reviewed :date', ['date' => $review->submitted_at->translatedFormat('d M Y')]) }}</span>@endif
-                                    @if($review->overallScore())<span><i class="bi bi-star-fill" style="color: var(--gold);"></i> {{ $review->overallScore() }}/5</span>@endif
-                                </div>
-                            </div>
-                        </a>
+                <div class="review-criteria">
+                    @foreach($reviewSummary['criteria'] as $c)
+                        <div class="review-criterion">
+                            <div class="d-flex justify-content-between"><span>{{ __($c['label']) }}</span><strong>{{ $c['avg'] }}</strong></div>
+                            <div class="review-bar"><span style="width: {{ $c['avg'] / 5 * 100 }}%"></span></div>
+                        </div>
                     @endforeach
                 </div>
-                @if($anonymousReviews > 0)
-                    <p class="review-anon"><i class="bi bi-incognito"></i> {{ trans_choice(':count reviewer chose to stay anonymous.|:count reviewers chose to stay anonymous.', $anonymousReviews, ['count' => $anonymousReviews]) }}</p>
-                @endif
             </section>
         @endif
 
@@ -274,6 +296,26 @@
     </main>
 
     @include('partials.footer')
+
+    <script>
+        // AI summary: a short "summarising" pause on first open, then a simple toggle.
+        (function () {
+            const box = document.getElementById('ai-summary');
+            if (!box) return;
+            const btn = box.querySelector('.ai-summary-toggle');
+            const body = box.querySelector('.ai-summary-body');
+            const loading = box.querySelector('.ai-summary-loading');
+            let shown = false;
+            btn.addEventListener('click', function () {
+                const open = btn.getAttribute('aria-expanded') === 'true';
+                btn.setAttribute('aria-expanded', String(!open));
+                if (open) { body.hidden = true; loading.hidden = true; return; }
+                if (shown) { body.hidden = false; return; }
+                loading.hidden = false;
+                setTimeout(function () { loading.hidden = true; body.hidden = false; shown = true; }, 700);
+            });
+        })();
+    </script>
 
     @if($hasPdf)
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -410,6 +452,24 @@
         .article-body li { margin-bottom: .5rem; }
         .manuscript-body h2 { font-size: var(--text-2xl); margin: 2.4rem 0 .9rem; }
         .manuscript-body > h2:first-child { margin-top: 0; }
+        .ai-summary { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--card-ring); margin-bottom: 2.2rem; overflow: hidden; }
+        .ai-summary-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 1.2rem; background: none; border: 0; font-weight: 700; color: var(--dark); font-size: var(--text-base); text-align: left; }
+        .ai-summary-toggle .bi-stars { color: var(--gold); }
+        .ai-summary-toggle[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); }
+        .ai-summary-hint { font-weight: 400; color: var(--muted); font-size: var(--text-sm); white-space: nowrap; }
+        .ai-summary-loading { padding: 0 1.2rem 1rem; color: var(--muted); font-size: var(--text-sm); }
+        .ai-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-right: 3px; animation: aiPulse 1s infinite ease-in-out; }
+        .ai-dot:nth-child(2) { animation-delay: .15s; } .ai-dot:nth-child(3) { animation-delay: .3s; }
+        @keyframes aiPulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+        .ai-summary-body { padding: 0 1.2rem 1.1rem; border-top: 1px solid rgba(123,107,53,.12); }
+        .ai-summary-body p, .ai-summary-body ul { font-size: var(--text-base); line-height: 1.6; margin: 0; }
+        .ai-summary-body ul { padding-left: 1.2rem; }
+        .ai-summary-body li { margin-bottom: .3rem; }
+        .ai-block { margin-top: 1rem; }
+        .ai-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); margin-bottom: .3rem; }
+        .ai-grid { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .ai-locked { margin-top: 1rem !important; padding: .6rem .8rem; border-radius: var(--radius-md); background: var(--cream-light); color: var(--primary-dark); font-size: var(--text-sm) !important; }
+        .ai-disclaimer { margin-top: 1rem !important; color: var(--muted); font-size: var(--text-xs) !important; font-style: italic; }
         .abstract-block { background: var(--cream-light); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 1.1rem 1.4rem; margin-bottom: 2.2rem; }
         .abstract-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); margin-bottom: .3rem; }
         .abstract-block p { margin: 0; font-size: 1.05rem; font-style: italic; color: var(--muted); }
@@ -474,14 +534,15 @@
         .review-panel-head > i { font-size: 1.8rem; color: #3a7d44; line-height: 1; }
         .review-panel-head h3 { font-family: 'IM Fell English', serif; font-size: var(--text-xl); margin: 0 0 .2rem; }
         .review-panel-head p { margin: 0; color: var(--muted); font-size: var(--text-base); }
-        .reviewer-cards { display: grid; gap: .9rem; }
-        .reviewer-card { display: flex; gap: 1rem; align-items: center; padding: 1rem; border-radius: var(--radius-lg); background: var(--cream-light); text-decoration: none; color: var(--dark); transition: box-shadow .2s; }
-        .reviewer-card:hover { box-shadow: var(--card-ring-hover); color: var(--dark); }
-        .reviewer-avatar { width: 52px; height: 52px; border-radius: var(--radius-full); flex-shrink: 0; }
-        .reviewer-name { font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-        .reviewer-role { font-size: var(--text-base); color: var(--muted); }
-        .reviewer-meta { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: var(--text-sm); color: var(--muted); margin-top: .2rem; }
-        .review-anon { font-size: var(--text-sm); color: var(--muted); margin: 1rem 0 0; }
+        .review-panel-head > div:nth-child(2) { flex: 1; }
+        .review-overall { font-family: 'IM Fell English', serif; color: var(--dark); white-space: nowrap; }
+        .review-overall strong { font-size: 2rem; font-weight: 400; }
+        .review-overall span { color: var(--muted); }
+        .review-criteria { display: grid; gap: .7rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .review-criterion { font-size: var(--text-sm); color: var(--muted); }
+        .review-criterion strong { color: var(--dark); }
+        .review-bar { height: 6px; background: var(--cream); border-radius: 99px; margin-top: .3rem; overflow: hidden; }
+        .review-bar span { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
         .min-w-0 { min-width: 0; }
 
         .about-author { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; padding: 1.4rem 1.6rem; border-radius: 16px; background: var(--cream-light); box-shadow: var(--card-ring); }

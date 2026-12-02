@@ -48,9 +48,6 @@
                 <i class="bi bi-chevron-down text-xs text-primary"></i>
             </button>
             <div x-show="open" style="display: none;" class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg ring-1 ring-primary-dark/35 py-1 z-50" x-transition>
-                @if($reviewer->show_publicly)
-                    <a href="{{ route('public.reviewers.show', $reviewer->slug) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream hover:text-primary"><i class="bi bi-person-vcard mr-2"></i> {{ __('My public profile') }}</a>
-                @endif
                 @if(\App\Support\DemoAuth::enabled())
                     <a href="{{ route('demo.index') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream hover:text-primary"><i class="bi bi-arrow-left-right mr-2"></i> {{ __('nav.demo_switch') }}</a>
                 @endif

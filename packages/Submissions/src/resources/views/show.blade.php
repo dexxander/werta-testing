@@ -73,6 +73,31 @@
 
         {{-- Editorial feedback --}}
         <h2 class="wt-section-title">{{ __('Editorial Feedback') }}</h2>
+
+        {{-- Review panel progress (anonymous) --}}
+        <div class="wt-card wt-card--flat wt-mb">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="wt-card-label mb-0">{{ __('Review panel') }}</div>
+                <span class="wt-badge {{ $panel['ready'] ? 'wt-badge--green' : 'wt-badge--yellow' }}">{{ __(':done of :size reviews completed', ['done' => $panel['completed'], 'size' => $panel['size']]) }}</span>
+            </div>
+            <div class="panel-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $panel['size'] }}" aria-valuenow="{{ $panel['completed'] }}">
+                <span style="width: {{ min(100, $panel['completed'] / max(1, $panel['size']) * 100) }}%"></span>
+            </div>
+            <p class="wt-small wt-muted mt-2 mb-0"><i class="bi bi-incognito"></i> {{ __('Double-blind review: reviewers do not see your name, and their names are never shown to you or to readers.') }}</p>
+            @if($suggestions->count())
+                <div class="mt-3">
+                    <div class="wt-small fw-bold mb-1">{{ __('Your suggested reviewers') }}</div>
+                    @foreach($suggestions as $sg)
+                        <div class="d-flex justify-content-between wt-small py-1" style="border-bottom: 1px dashed rgba(123,107,53,.2);">
+                            <span>{{ $sg['name'] }} @if($sg['external'])<span class="wt-muted">· {{ __('outside reviewer') }}</span>@endif</span>
+                            <span class="wt-badge {{ $sg['state'] === 'rejected' ? 'wt-badge--red' : ($sg['state'] === 'pending' ? 'wt-badge--yellow' : 'wt-badge--green') }}">
+                                {{ ['pending' => __('Awaiting CV approval'), 'rejected' => __('Not approved, seat filled at random'), 'invited' => __('Invited')][$sg['state']] }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
         @if($submission->decision_notes)
             <div class="wt-card wt-card--cream wt-mb">
                 <div class="wt-card-label">{{ __('Editor\'s decision note') }}</div>
@@ -83,7 +108,7 @@
         @forelse($reviews as $i => $review)
             <div class="wt-card wt-card--flat mb-3">
                 <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center mb-2">
-                    <div class="fw-bold">{{ __('Reviewer :n', ['n' => $i + 1]) }} <span class="wt-muted wt-small">· {{ $review->reviewer->title }}</span></div>
+                    <div class="fw-bold">{{ __('Reviewer :n', ['n' => $i + 1]) }} <span class="wt-muted wt-small">· {{ __('anonymous') }}</span></div>
                     @if($review->recommendation)
                         <span class="wt-badge {{ in_array($review->recommendation, ['accept', 'minor_revision']) ? 'wt-badge--green' : ($review->recommendation === 'reject' ? 'wt-badge--red' : 'wt-badge--yellow') }}">{{ __($review->recommendationLabel()) }}</span>
                     @endif
@@ -122,5 +147,7 @@
         .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .4rem 1rem; }
         .score-item { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--muted); border-bottom: 1px dashed rgba(123,107,53,.2); padding: .2rem 0; }
         .score-item strong { color: var(--dark); }
+        .panel-bar { height: 8px; border-radius: 99px; background: var(--cream); overflow: hidden; }
+        .panel-bar span { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
     </style>
 @endsection

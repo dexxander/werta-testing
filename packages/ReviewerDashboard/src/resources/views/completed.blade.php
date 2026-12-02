@@ -18,7 +18,6 @@
                         <th class="px-4 py-3">{{ __('Category') }}</th>
                         <th class="px-4 py-3">{{ __('Recommendation') }}</th>
                         <th class="px-4 py-3">{{ __('Sale verdict') }}</th>
-                        <th class="px-4 py-3">{{ __('Shown on article') }}</th>
                         <th class="px-4 py-3 rounded-tr-lg">{{ __('Date') }}</th>
                     </tr>
                 </thead>
@@ -35,11 +34,10 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3">{{ $review->suitable_for_sale === null ? '—' : ($review->suitable_for_sale ? __('Sell as premium') : __('Publish free')) }}</td>
-                            <td class="px-4 py-3">{!! $review->show_on_article ? '<i class="bi bi-check-circle-fill text-green-600"></i>' : '<i class="bi bi-incognito text-gray-400"></i>' !!}</td>
                             <td class="px-4 py-3">{{ optional($review->submitted_at)->translatedFormat('d M Y') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-4 py-14 text-center text-gray-400"><i class="bi bi-journal-check text-4xl block mb-2"></i>{{ __('No completed reviews yet.') }}</td></tr>
+                        <tr><td colspan="5" class="px-4 py-14 text-center text-gray-400"><i class="bi bi-journal-check text-4xl block mb-2"></i>{{ __('No completed reviews yet.') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

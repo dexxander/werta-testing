@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Articles\Http\Controllers\ArticleController;
 use Articles\Http\Controllers\AuthorController;
 use Articles\Http\Controllers\MockBillingController;
-use Articles\Http\Controllers\ReviewerProfileController;
 
 Route::middleware('web')->group(function () {
     Route::get('/articles', [ArticleController::class, 'index'])->name('public.articles');
@@ -13,7 +12,6 @@ Route::middleware('web')->group(function () {
 
     // Public author and reviewer pages
     Route::get('/authors/{role}/{author}', [AuthorController::class, 'show'])->name('public.authors.show');
-    Route::get('/reviewers/{slug}', [ReviewerProfileController::class, 'show'])->name('public.reviewers.show');
 
     // DEMO ONLY: fake, session-backed token wallet (no real payments)
     Route::get('/wallet', [MockBillingController::class, 'wallet'])->name('mock.wallet');

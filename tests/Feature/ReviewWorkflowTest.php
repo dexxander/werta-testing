@@ -76,16 +76,20 @@ class ReviewWorkflowTest extends TestCase
         $this->withSession($this->reviewerSession())->get('/reviewer/reviews/' . $other->id)->assertForbidden();
     }
 
-    public function test_admin_assigns_decides_and_publishes(): void
+    public function test_editor_decides_only_after_five_reviews_then_publishes(): void
     {
-        $paper = Submission::where('slug', 'managing-exam-anxiety-a-students-guide')->firstOrFail();
-        $lim = Reviewer::where('email', 'lim.weijie@example.com')->firstOrFail();
+        $paper = Submission::where('slug', 'the-science-of-teen-sleep-cycles')->firstOrFail();
+        $this->withSession(['staff_role' => 'admin'])->get('/admin/reviews')->assertOk()->assertSee($paper->title)->assertSee('Review panel');
 
-        $this->withSession(['staff_role' => 'admin'])->get('/admin/reviews')->assertOk()->assertSee($paper->title);
-        $this->post('/admin/reviews/' . $paper->id . '/assign', ['reviewer_id' => $lim->id, 'due_days' => 14])->assertRedirect();
+        // Not ready: only some of the 5 reviews are in.
+        $this->post('/admin/reviews/' . $paper->id . '/decision', ['decision' => 'accept', 'access_type' => 'free'])->assertRedirect();
         $this->assertSame('under_review', $paper->fresh()->status);
-        $this->assertDatabaseHas('submission_reviews', ['submission_id' => $paper->id, 'reviewer_id' => $lim->id, 'status' => 'assigned']);
 
+        // Everyone on the panel finishes.
+        $paper->reviews()->where('status', '!=', 'completed')->update([
+            'status' => 'completed', 'recommendation' => 'accept', 'comments' => 'Fine', 'submitted_at' => now(),
+            'score_accuracy' => 4, 'score_originality' => 4, 'score_clarity' => 4, 'score_relevance' => 4, 'score_ethics' => 4,
+        ]);
         $this->post('/admin/reviews/' . $paper->id . '/decision', ['decision' => 'accept', 'access_type' => 'free', 'notes' => 'Great'])->assertRedirect();
         $this->assertSame('accepted', $paper->fresh()->status);
 
@@ -94,19 +98,10 @@ class ReviewWorkflowTest extends TestCase
         $this->get('/articles')->assertSee($paper->title);
     }
 
-    public function test_admin_verifies_reviewer_applications(): void
+    public function test_public_reviewer_application_is_gone(): void
     {
-        $this->get('/reviewer/apply')->assertOk();
-        $this->post('/reviewer/apply', [
-            'name' => 'Dr. New Person', 'email' => 'new@example.com', 'title' => 'Psychiatrist', 'field' => 'mental-health',
-            'qualifications' => 'MBBS, MPsych', 'agree' => '1',
-        ])->assertRedirect(route('reviewer.apply'));
-        $new = Reviewer::where('email', 'new@example.com')->firstOrFail();
-        $this->assertSame('pending', $new->status);
-
-        $this->withSession(['staff_role' => 'superadmin'])->get('/superadmin/reviewers')->assertOk()->assertSee('Dr. New Person');
-        $this->post('/superadmin/reviewers/' . $new->id . '/approve')->assertRedirect();
-        $this->assertSame('approved', $new->fresh()->status);
+        $this->get('/reviewer/apply')->assertNotFound();
+        $this->withSession(['staff_role' => 'superadmin'])->get('/superadmin/reviewers')->assertOk()->assertSee('Farid Hassan')->assertSee('View CV');
     }
 
     public function test_admin_pages_render_with_charts(): void
@@ -120,6 +115,7 @@ class ReviewWorkflowTest extends TestCase
             $this->withSession($session)->get("/{$role}/reviews?status=decided")->assertOk();
             $this->withSession($session)->get("/{$role}/reviews?status=published")->assertOk();
             $this->withSession($session)->get("/{$role}/reviewers?tab=approved")->assertOk();
+            $this->withSession($session)->get("/{$role}/money-flow")->assertOk()->assertSee('Where the money sits');
         }
         $this->withSession(['staff_role' => 'admin'])->get('/admin/reviews')->assertOk();
         $this->flushSession();
@@ -148,11 +144,11 @@ class ReviewWorkflowTest extends TestCase
         $reviewer = $this->reviewerSession();
         $review = SubmissionReview::where('reviewer_id', $reviewer['reviewer_id'])->firstOrFail();
         $pages = [
-            [[], ['/demo', '/articles', '/articles/mindfulness-for-exam-season', '/authors/counselor/counselor-user', '/reviewers/dr-aisyah-rahman', '/reviewer/apply', '/reviewer/login']],
+            [[], ['/demo', '/articles', '/articles/mindfulness-for-exam-season', '/authors/counselor/counselor-user', '/reviewer/login', '/demo/inbox']],
             [['client_logged_in' => true, 'client_profile' => ['username' => 'Client User']], ['/wallet', '/articles/choosing-a-career-path-after-spm/subscribe', '/articles/choosing-a-career-path-after-spm']],
             [['counselor_logged_in' => true, 'counselor_name' => 'Counselor User'], ['/submissions', '/submissions/earnings', '/submissions/create']],
             [$reviewer, ['/reviewer/dashboard', '/reviewer/reviews/' . $review->id, '/reviewer/completed', '/reviewer/guidelines']],
-            [['staff_role' => 'admin'], ['/admin/dashboard', '/admin/analytics', '/admin/revenue', '/admin/reviews', '/admin/reviewers']],
+            [['staff_role' => 'admin'], ['/admin/dashboard', '/admin/analytics', '/admin/revenue', '/admin/reviews', '/admin/reviewers', '/admin/money-flow']],
         ];
         $untranslated = [];
         foreach (['ms', 'zh'] as $locale) {

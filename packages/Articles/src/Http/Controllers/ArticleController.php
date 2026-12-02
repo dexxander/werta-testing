@@ -89,8 +89,15 @@ class ArticleController extends Controller
         $state     = MockBilling::state();
         $purchase  = $state['purchases'][$article->slug] ?? null;
 
-        $reviews = $article->publicReviews()->latest('submitted_at')->get();
-        $anonymousReviews = $article->reviews()->where('status', 'completed')->count() - $reviews->count();
+        // Reviewers are anonymous on public pages: only counts and average scores are shown.
+        $reviews = $article->completedReviews()->get();
+        $reviewSummary = $reviews->isEmpty() ? null : [
+            'count'    => $reviews->count(),
+            'overall'  => round((float) $reviews->avg(fn ($r) => $r->overallScore()), 1),
+            'criteria' => collect(\Submissions\Models\SubmissionReview::CRITERIA)
+                ->map(fn ($label, $col) => ['label' => $label, 'avg' => round((float) $reviews->avg($col), 1)])->values(),
+        ];
+        $summary = \Articles\Support\ArticleSummary::make($article, $hasAccess);
 
         $authorPapers = Submission::published()
             ->where('author_role', $article->author_role)
@@ -102,7 +109,7 @@ class ArticleController extends Controller
 
         return view('articles::show', compact(
             'article', 'slug', 'comments', 'viewer', 'hasAccess', 'accessVia', 'state', 'purchase',
-            'reviews', 'anonymousReviews', 'authorPapers', 'preview'
+            'reviewSummary', 'summary', 'authorPapers', 'preview'
         ));
     }
 

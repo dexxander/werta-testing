@@ -19,7 +19,7 @@
             [__('Assigned to you'), $stats['assigned'], 'bi-inbox', __(':n due within 7 days', ['n' => $stats['dueSoon']])],
             [__('Completed'), $stats['completed'], 'bi-journal-check', __('all time')],
             [__('Average turnaround'), trans_choice(':count day|:count days', (int) round($stats['avgDays']), ['count' => $stats['avgDays']]), 'bi-clock-history', __('assigned to submitted')],
-            [__('Honorarium earned'), MB::rm($stats['earned']), 'bi-cash-coin', __('proposed RM 40 per review')],
+            [__('Honorarium earned'), MB::rm($stats['earned']), 'bi-cash-coin', MB::REVIEWER_FEE_ON ? __('proposed :rm per review', ['rm' => MB::rm(MB::REVIEWER_FEE)]) : __('not paid (staff duty)')],
         ] as [$label, $value, $icon, $sub])
             <div class="bg-white rounded-2xl p-5 card-ring">
                 <div class="flex items-center justify-between">
@@ -31,6 +31,27 @@
             </div>
         @endforeach
     </div>
+
+    @if($invites->count())
+        <div class="bg-white rounded-2xl p-5 sm:p-6 card-ring mb-8">
+            <h2 class="font-display text-2xl text-dark">{{ __('Invitations') }}</h2>
+            <p class="text-xs text-gray-400 mb-3">{{ __('Accept to add the manuscript to your queue. Decline if you have a conflict of interest or it is outside your expertise.') }}</p>
+            @foreach($invites as $inv)
+                <div class="flex flex-wrap items-center gap-4 p-4 rounded-xl bg-cream-light mb-2">
+                    <div class="h-11 w-11 shrink-0 rounded-xl bg-gold/15 text-primary flex items-center justify-center"><i class="bi bi-envelope-open text-lg"></i></div>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-dark">{{ $inv->submission->title }}</div>
+                        <div class="text-xs text-gray-500 mt-0.5">{{ $inv->submission->category_label ? __($inv->submission->category_label) : '' }} · {{ __('Invited :date', ['date' => optional($inv->invited_at)->translatedFormat('d M')]) }} · {{ __('Author hidden for blind review') }}</div>
+                    </div>
+                    <form method="POST" action="{{ route('reviewer.reviews.respond', $inv) }}" class="flex gap-2">
+                        @csrf
+                        <button name="answer" value="accept" class="bg-gold hover:bg-primary text-dark hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">{{ __('Accept') }}</button>
+                        <button name="answer" value="decline" class="px-4 py-2 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50">{{ __('Decline') }}</button>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
         <div class="xl:col-span-2 bg-white rounded-2xl p-5 sm:p-6 card-ring">
@@ -46,7 +67,7 @@
                         <div class="text-xs text-gray-500 mt-0.5 flex flex-wrap gap-x-3">
                             <span>{{ $review->submission->category_label ? __($review->submission->category_label) : '' }}</span>
                             <span>{{ $review->submission->access_type === 'paid' ? __('Author requested: Premium') : __('Author requested: Free') }}</span>
-                            <span>{{ __('Assigned :date', ['date' => $review->assigned_at->translatedFormat('d M')]) }}</span>
+                            <span>{{ __('Accepted :date', ['date' => ($review->responded_at ?? $review->assigned_at)->translatedFormat('d M')]) }}</span>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
